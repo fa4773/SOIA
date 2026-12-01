@@ -3,7 +3,7 @@
   "version": "2.0.0-os",
   "architecture": "debian-antigravity-v2",
   "target_platforms": [
-    "debian-bookworm",
+    "debian-trixie",
     "uefi-live-usb",
     "bios-live-usb"
   ],

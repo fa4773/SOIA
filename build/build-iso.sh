@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SOIA v2 — Builder ISO Debian Bookworm Minimale (Livello 0 CLI + Livello 2 GUI)
+# SOIA v2 — Builder ISO Debian Trixie Minimale (Livello 0 CLI + Livello 2 GUI)
 # ==============================================================================
-# Genera una ISO avviabile (UEFI + Legacy BIOS) basata su Debian Bookworm
+# Genera una ISO avviabile (UEFI + Legacy BIOS) basata su Debian Trixie
 # senza nessuna UI intermedia Electron/Tauri, pronta per Google Antigravity
 # CLI (`agy`) su tty1 e compositore Wayland `labwc` su richiesta (`soia-gui`).
 # ==============================================================================
@@ -46,12 +46,12 @@ mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR"
 
 # ------------------------------------------------------------------------------
-# 2. Configurazione live-build per Debian Bookworm (amd64)
+# 2. Configurazione live-build per Debian Trixie (amd64)
 # ------------------------------------------------------------------------------
-echo "[2/6] Configurazione ambiente live-build (Debian Bookworm amd64)..."
+echo "[2/6] Configurazione ambiente live-build (Debian Trixie amd64)..."
 lb config \
   --mode debian \
-  --distribution bookworm \
+  --distribution trixie \
   --architectures amd64 \
   --archive-areas "main contrib non-free non-free-firmware" \
   --mirror-bootstrap http://deb.debian.org/debian/ \
@@ -241,9 +241,9 @@ echo "[SOIA v2] Esecuzione hook 01-setup-soia-v2.hook.chroot..."
 
 # 1. Creazione utente 'soia' con gruppi hardware/rete e sudo NOPASSWD
 if ! id -u soia >/dev/null 2>&1; then
-  useradd -m -s /bin/bash -G sudo,audio,video,netdev soia
+  useradd -m -s /bin/bash -G sudo,audio,video soia
 fi
-for grp in plugdev render input fuse; do
+for grp in netdev plugdev render input fuse; do
   getent group "$grp" >/dev/null 2>&1 && usermod -aG "$grp" soia || true
 done
 echo "soia:soia" | chpasswd

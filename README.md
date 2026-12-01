@@ -12,7 +12,7 @@ SOIA v2 elimina il sovraccarico di un ambiente desktop sempre acceso, separando 
 
 | Livello | Ruolo | Componenti | Consumo RAM indicativo |
 | :--- | :--- | :--- | :--- |
-| **Livello 0 (Default al Boot)** | Console Pura CLI su `tty1` | Debian Bookworm minimale + `soia-session` + **Antigravity CLI (`agy`)** | ~250 MB |
+| **Livello 0 (Default al Boot)** | Console Pura CLI su `tty1` | Debian Trixie minimale + `soia-session` + **Antigravity CLI (`agy`)** | ~250 MB |
 | **Livello 2 (On-Demand)** | Ambiente Grafico Completo | Compositore Wayland **`labwc`** + **Antigravity Desktop** + **Firefox ESR** + `foot` | Avviato solo su richiesta |
 
 - **Passaggio da Livello 0 a Livello 2:** esegui `soia-gui` dal terminale (oppure chiedilo ad Antigravity). Se il sistema rileva `nomodeset` o problemi GPU, `soia-gui` applica automaticamente il fallback software (`WLR_RENDERER=pixman`), forzabile anche con `soia-gui --software`.
@@ -89,7 +89,7 @@ SOIA/
 │   ├── soia-install-antigravity.sh    # Installer first-boot per Antigravity CLI & Desktop
 │   └── soia-setup-persistence.sh      # Wizard persistenza Locale / USB / Cloud-First
 └── build/
-    ├── build-iso.sh                   # Script live-build Debian Bookworm per la ISO SOIA v2
+    ├── build-iso.sh                   # Script live-build Debian Trixie per la ISO SOIA v2
     ├── test-codespace.sh              # Script di test rapido su QEMU + noVNC
     └── grub/
         └── grub.cfg                   # Menu GRUB UEFI/BIOS (Livello 0, Safe Graphics, RAM, Persistenza)
@@ -99,14 +99,14 @@ SOIA/
 
 ## Build della ISO Debian e Test su QEMU
 
-### Build locale su Debian Bookworm
+### Build locale su Debian Trixie
 ```bash
 sudo ./build/build-iso.sh
 ```
 L'immagine generata viene salvata in `build/soia-v2-latest-amd64.iso`, pronta per essere scritta su chiavetta USB (`dd`, Rufus o BalenaEtcher).
 
 ### GitHub Actions (CI) e Test in Codespaces
-Il workflow [.github/workflows/build-iso.yml](.github/workflows/build-iso.yml) compila automaticamente la ISO all'interno di un container `debian:bookworm` e pubblica l'artifact `soia-v2-latest-amd64`. Per avviarlo in emulazione QEMU + noVNC:
+Il workflow [.github/workflows/build-iso.yml](.github/workflows/build-iso.yml) compila automaticamente la ISO all'interno di un container `debian:trixie` e pubblica l'artifact `soia-v2-latest-amd64`. Per avviarlo in emulazione QEMU + noVNC:
 ```bash
 bash build/test-codespace.sh
 ```
