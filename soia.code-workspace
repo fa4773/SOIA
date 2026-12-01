@@ -5,20 +5,20 @@
       "path": "."
     },
     {
-      "name": "Electron Harness",
-      "path": "electron"
+      "name": "Config",
+      "path": "config"
     },
     {
-      "name": "UI & Components",
-      "path": "src"
+      "name": "Scripts",
+      "path": "scripts"
     },
     {
-      "name": "Linux ISO Infrastructure",
-      "path": "linux-iso"
+      "name": "Build",
+      "path": "build"
     }
   ],
   "settings": {
-    "typescript.tsdk": "node_modules/typescript/lib",
+    "files.eol": "\n",
     "editor.formatOnSave": true
   }
 }

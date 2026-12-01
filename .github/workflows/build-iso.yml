@@ -1,13 +1,14 @@
-name: Build SOIA Debian ISO
+name: Build SOIA v2 Debian ISO
 
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
     paths:
-      - 'linux-iso/**'
-      - 'electron/**'
-      - 'src/**'
+      - 'build/**'
+      - 'config/**'
+      - 'scripts/**'
+      - 'app-icon.svg'
       - '.github/workflows/build-iso.yml'
 
 jobs:
@@ -26,28 +27,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Install Node Dependencies & Build Harness
-        run: |
-          npm ci
-          npm run build
-
-      - name: Build SOIA Debian Live ISO in Debian Container
+      - name: Build SOIA v2 Debian Live ISO in Debian Container
         run: |
           docker run --privileged --rm \
             -v "$(pwd)":/workspace \
-            -w /workspace/linux-iso \
+            -w /workspace/build \
             debian:bookworm \
-            bash -c "chmod +x build-debian-iso.sh session/* installer/* && ./build-debian-iso.sh"
+            bash -c "chmod +x build-iso.sh test-codespace.sh ../scripts/*.sh ../config/wayland/labwc/autostart && ./build-iso.sh"
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: soia-os-latest-amd64
-          path: linux-iso/soia-os-latest-amd64.iso
+          name: soia-v2-latest-amd64
+          path: build/soia-v2-latest-amd64.iso
           if-no-files-found: error

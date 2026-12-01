@@ -1,0 +1,42 @@
+# ==============================================================================
+# SOIA v2 - Unità systemd per la console principale su tty1 (Livello 0)
+# ==============================================================================
+# Sostituisce getty@tty1.service su Debian per offrire un login testuale pulito
+# su tty1 che attiva PAM + pam_gnome_keyring.so (sblocco silenzioso portachiavi)
+# e avvia automaticamente la sessione SOIA Livello 0 (~/.bash_profile ->
+# soia-session -> agy CLI).
+#
+# Nota per ambienti Live/Demo senza password:
+#   Se si desidera saltare il prompt di login, è possibile aggiungere
+#   `--autologin soia` alla riga ExecStart (ricordando però che senza password
+#   PAM non può decifrare un portachiavi cifrato in modalità silenziosa).
+# ==============================================================================
+
+[Unit]
+Description=SOIA v2 Console Session on %I (Livello 0)
+Documentation=https://github.com/fa4773/SOIA
+After=systemd-user-sessions.service plymouth-quit-wait.service network-online.target rc-local.service
+Wants=network-online.target
+Before=getty.target
+IgnoreOnIsolate=yes
+Conflicts=getty@tty1.service
+
+[Service]
+ExecStart=-/sbin/agetty -o '-p -- \\u' --noclear --issue-file /etc/soia/issue tty1 $TERM
+Type=idle
+Restart=always
+RestartSec=0
+UtmpIdentifier=tty1
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+KillMode=process
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+
+[Install]
+WantedBy=getty.target

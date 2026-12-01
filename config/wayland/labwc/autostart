@@ -1,0 +1,83 @@
+#!/bin/sh
+# ==============================================================================
+# SOIA v2 - Script di autostart per labwc (Livello 2 - Ambiente Grafico)
+# ==============================================================================
+# Viene eseguito automaticamente da `labwc` quando l'utente passa al Livello 2
+# tramite il comando `soia-gui`.
+#
+# Componenti avviati:
+#   1. Variabili Wayland e propagazione a dbus/systemd --user
+#   2. Verifica portachiavi di sistema (gnome-keyring / libsecret)
+#   3. Stack audio PipeWire + WirePlumber (se non già attivo)
+#   4. Antigravity Desktop (con --password-store=gnome-libsecret)
+#   5. Firefox ESR come processo isolato per navigazione ordinaria e banche
+# ==============================================================================
+
+# 1. Variabili d'ambiente Wayland e toolkit grafici
+export PATH="$HOME/.local/bin:$PATH"
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=labwc:wlroots
+export MOZ_ENABLE_WAYLAND=1
+export GDK_BACKEND=wayland
+export QT_QPA_PLATFORM=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+
+# Propaga l'ambiente Wayland ai servizi utente systemd/DBus
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+  dbus-update-activation-environment --systemd \
+    WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MOZ_ENABLE_WAYLAND \
+    >/dev/null 2>&1 || true
+fi
+
+# 2. Assicura che gnome-keyring-daemon sia attivo nella sessione corrente
+#    (se sbloccato da PAM al boot, viene mantenuta la sessione esistente)
+if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+  if [ -z "${GNOME_KEYRING_CONTROL:-}" ]; then
+    eval "$(gnome-keyring-daemon --start --components=pkcs11,secrets,ssh 2>/dev/null || true)"
+    export GNOME_KEYRING_CONTROL SSH_AUTH_SOCK
+  fi
+fi
+
+# 3. Avvia audio PipeWire + WirePlumber se non già gestito da systemd --user
+if command -v pipewire >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x pipewire >/dev/null 2>&1; then
+  pipewire >/dev/null 2>&1 &
+fi
+if command -v wireplumber >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x wireplumber >/dev/null 2>&1; then
+  wireplumber >/dev/null 2>&1 &
+fi
+
+# 4. Avvia Antigravity Desktop con integrazione portachiavi libsecret
+#    (processo separato rispetto al browser ordinario)
+if [ -x "$HOME/.local/bin/antigravity-desktop" ]; then
+  "$HOME/.local/bin/antigravity-desktop" >/tmp/soia-antigravity-desktop.log 2>&1 &
+elif command -v antigravity-desktop >/dev/null 2>&1; then
+  antigravity-desktop >/tmp/soia-antigravity-desktop.log 2>&1 &
+elif command -v antigravity >/dev/null 2>&1; then
+  antigravity --password-store=gnome-libsecret --ozone-platform-hint=auto \
+    >/tmp/soia-antigravity-desktop.log 2>&1 &
+else
+  # Se Antigravity Desktop non è ancora stato installato al first-boot,
+  # apriamo un terminale con istruzioni chiare per installarlo.
+  if command -v foot >/dev/null 2>&1; then
+    foot -e /bin/sh -c '
+      echo "=================================================================="
+      echo " SOIA v2 - Antigravity Desktop non ancora installato"
+      echo "=================================================================="
+      echo ""
+      echo " Esegui il comando seguente per scaricare e configurare Antigravity:"
+      echo "   soia-install-antigravity"
+      echo ""
+      echo " Premi Invio per aprire la shell..."
+      read -r _
+      exec bash -l
+    ' &
+  fi
+fi
+
+# 5. Avvia Firefox come processo isolato per la navigazione web ordinaria
+#    (sessioni bancarie e account personali restano separati dall'agente)
+if command -v firefox-esr >/dev/null 2>&1; then
+  firefox-esr >/tmp/soia-firefox.log 2>&1 &
+elif command -v firefox >/dev/null 2>&1; then
+  firefox >/tmp/soia-firefox.log 2>&1 &
+fi

@@ -1,0 +1,25 @@
+# ==============================================================================
+# SOIA v2 - Configurazione PAM per lo sblocco silenzioso di gnome-keyring
+# ==============================================================================
+# Questo frammento PAM viene integrato in /etc/pam.d/login (e compatibile con
+# greetd) dallo script build/build-iso.sh durante la creazione della ISO Debian.
+#
+# Scopo:
+#   Garantire che la singola password inserita al login su tty1 sblocchi in
+#   automatico il portachiavi di sistema (gnome-keyring / libsecret-1-0) senza
+#   richieste ripetute all'avvio di Antigravity CLI, Antigravity Desktop o
+#   Chromium/Firefox.
+#
+# Posizionamento in /etc/pam.d/login (o /etc/pam.d/greetd):
+#   - `auth optional pam_gnome_keyring.so` va inserito DOPO `@include common-auth`
+#     per intercettare in sicurezza la password usata al login.
+#   - `session optional pam_gnome_keyring.so auto_start` va inserito DOPO
+#     `@include common-session` per avviare e sbloccare il demone al boot.
+#   - `password optional pam_gnome_keyring.so` va inserito DOPO
+#     `@include common-password` per mantenere sincronizzata la password se
+#     l'utente esegue `passwd`.
+# ==============================================================================
+
+auth       optional     pam_gnome_keyring.so
+session    optional     pam_gnome_keyring.so auto_start
+password   optional     pam_gnome_keyring.so

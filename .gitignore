@@ -1,25 +1,15 @@
-# Node & Dependencies
-node_modules/
-package-lock.json.bak
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Build outputs
-dist/
-dist-electron/
-release/
+# Output di build e immagini ISO / disco
 *.iso
 *.img
 
-# Linux ISO Build artifacts
-linux-iso/cache/
-linux-iso/chroot/
-linux-iso/.build/
-linux-iso/binary/
-linux-iso/*.iso
+# Artefatti temporanei di live-build in build/
+build/cache/
+build/chroot/
+build/.build/
+build/binary/
+build/*.iso
 
-# Environment & Local files
+# File locali, segreti e puntatori cloud
 .env
 .env.local
 .env.*.local
@@ -27,7 +17,7 @@ linux-iso/*.iso
 *.gsheet
 *.gslides
 
-# IDE & OS
+# File temporanei di sistema ed editor
 .DS_Store
 Thumbs.db
 *.swp
