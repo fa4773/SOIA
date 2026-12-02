@@ -3,9 +3,10 @@
 # SOIA v2 - Installer First-Boot per Antigravity CLI (`agy`) e Desktop
 # ==============================================================================
 # La ISO open-source di SOIA non include binari proprietari di Antigravity.
-# Questo script verifica la rete e lo spazio libero, configura il repository
-# ufficiale Debian APT di Antigravity (o l'estrazione in ~/.local), imposta
-# `--password-store=gnome-libsecret` e guida il primo login OAuth Google.
+# Questo script verifica la rete e lo spazio libero, installa:
+#   1) Antigravity CLI (`agy`) in ~/.local/bin tramite installer ufficiale
+#   2) Antigravity Desktop tramite repository ufficiale Debian APT (o ~/.local)
+# e configura `--password-store=gnome-libsecret` + primo login OAuth Google.
 # ==============================================================================
 
 set -euo pipefail
@@ -14,7 +15,8 @@ LOCAL_BIN="$HOME/.local/bin"
 LOCAL_SHARE="$HOME/.local/share/antigravity"
 DESKTOP_DIR="$HOME/.local/share/applications"
 
-# Repository ufficiale Debian APT di Antigravity (override via env)
+# URL ufficiali (override via variabili d'ambiente)
+ANTIGRAVITY_CLI_INSTALL_URL="${ANTIGRAVITY_CLI_INSTALL_URL:-https://antigravity.google/cli/install.sh}"
 ANTIGRAVITY_APT_REPO="${ANTIGRAVITY_APT_REPO:-https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/ antigravity-debian main}"
 ANTIGRAVITY_APT_KEY_URL="${ANTIGRAVITY_APT_KEY_URL:-https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg}"
 ANTIGRAVITY_CLI_URL="${ANTIGRAVITY_CLI_URL:-}"
@@ -85,6 +87,7 @@ link_agy_if_found() {
   fi
   local candidate
   for candidate in \
+    "$LOCAL_BIN/agy" \
     /usr/bin/agy \
     /usr/share/antigravity/bin/agy \
     /usr/share/antigravity/resources/app/bin/agy \
@@ -92,7 +95,7 @@ link_agy_if_found() {
     "$LOCAL_SHARE/usr/share/antigravity/bin/agy" \
     "$LOCAL_SHARE/agy"; do
     if [ -x "$candidate" ]; then
-      ln -sf "$candidate" "$LOCAL_BIN/agy"
+      [ "$candidate" != "$LOCAL_BIN/agy" ] && ln -sf "$candidate" "$LOCAL_BIN/agy"
       return 0
     fi
   done
@@ -105,7 +108,7 @@ check_installed() {
   if command -v agy >/dev/null 2>&1; then
     echo " [OK] Antigravity CLI     : $(command -v agy)"
   else
-    echo " [--] Antigravity CLI     : non trovato separatamente"
+    echo " [--] Antigravity CLI     : non trovato"
   fi
   if [ -n "$desktop_bin" ]; then
     echo " [OK] Antigravity Desktop : $desktop_bin"
@@ -174,7 +177,7 @@ prepare_disk_space() {
 
   local free_mb
   free_mb=$(df -Pm / | awk 'NR==2 { print $4 }')
-  echo "[SPAZIO] Spazio disponibile su /: ${free_mb} MB (richiesti almeno ~1000 MB)"
+  echo "[SPAZIO] Spazio disponibile su /: ${free_mb} MB (richiesti almeno ~1000 MB per Desktop)"
 
   if [ "${free_mb:-0}" -lt 1000 ] && mountpoint -q /run/live/overlay 2>/dev/null; then
     echo "[AVVISO] Sessione Live in RAM con spazio scrivibile limitato (${free_mb} MB)."
@@ -191,18 +194,46 @@ prepare_disk_space() {
 
   if [ "${free_mb:-0}" -lt 950 ]; then
     echo "[AVVISO] Spazio libero inferiore a 950 MB (${free_mb} MB)."
-    echo "         Per installare il pacchetto completo (~730 MB estratti) in Live"
+    echo "         Per installare il pacchetto Desktop completo (~730 MB estratti) in Live"
     echo "         servono almeno 4 GB di RAM oppure una partizione persistente."
-    read -r -p "Vuoi continuare comunque? [s/N] " cont_ans
+    read -r -p "Vuoi continuare comunque con Desktop? [s/N] " cont_ans
     case "${cont_ans,,}" in
       s|si|sì|y|yes) ;;
-      *) exit 1 ;;
+      *) return 1 ;;
     esac
   fi
 }
 
 # ------------------------------------------------------------------------------
-# 4. Configurazione repository APT ufficiale e metodi di installazione
+# 4. Installazione ufficiale Antigravity CLI (`agy`) in spazio utente
+# ------------------------------------------------------------------------------
+install_cli_official() {
+  echo "[CLI] Installazione Antigravity CLI ('agy') in spazio utente..."
+  if [ -n "$ANTIGRAVITY_CLI_URL" ]; then
+    local tmp_dir
+    tmp_dir=$(mktemp -d)
+    trap 'rm -rf "$tmp_dir"' RETURN
+    curl -fsSL "$ANTIGRAVITY_CLI_URL" -o "$tmp_dir/agy.pkg"
+    if file "$tmp_dir/agy.pkg" 2>/dev/null | grep -qiE "gzip|tar|xz"; then
+      tar -xf "$tmp_dir/agy.pkg" -C "$LOCAL_SHARE"
+      local found_agy
+      found_agy=$(find "$LOCAL_SHARE" -type f -name "agy" -perm -u+x | head -n 1 || true)
+      [ -n "$found_agy" ] && ln -sf "$found_agy" "$LOCAL_BIN/agy"
+    else
+      install -m 0755 "$tmp_dir/agy.pkg" "$LOCAL_BIN/agy"
+    fi
+  else
+    if curl -fsSL "$ANTIGRAVITY_CLI_INSTALL_URL" | bash; then
+      echo "[CLI] Installer ufficiale 'agy' completato."
+    else
+      echo "[AVVISO] Download installer CLI da $ANTIGRAVITY_CLI_INSTALL_URL non riuscito." >&2
+      return 1
+    fi
+  fi
+}
+
+# ------------------------------------------------------------------------------
+# 5. Configurazione repository APT ufficiale e installazione Antigravity Desktop
 # ------------------------------------------------------------------------------
 configure_apt_repo() {
   echo "[APT] Configurazione repository ufficiale Debian per Antigravity..."
@@ -214,34 +245,20 @@ configure_apt_repo() {
   sudo apt-get update -y
 }
 
-install_via_apt_repo() {
-  prepare_disk_space
+install_desktop_apt() {
+  prepare_disk_space || return 1
   configure_apt_repo
   sudo apt-get install -y antigravity
   # Libera subito i ~160 MB del file .deb dalla cache APT
   sudo apt-get clean >/dev/null 2>&1 || true
 }
 
-install_via_user_space() {
-  echo "[USER] Installazione in spazio utente ($LOCAL_BIN / $LOCAL_SHARE)..."
+install_desktop_user_space() {
   local tmp_dir
   tmp_dir=$(mktemp -d)
   trap 'rm -rf "$tmp_dir"' RETURN
 
-  if [ -n "$ANTIGRAVITY_CLI_URL" ] && [ "$INSTALL_CLI" = true ]; then
-    echo "[USER] Download Antigravity CLI..."
-    curl -fsSL "$ANTIGRAVITY_CLI_URL" -o "$tmp_dir/agy.pkg"
-    if file "$tmp_dir/agy.pkg" 2>/dev/null | grep -qiE "gzip|tar|xz"; then
-      tar -xf "$tmp_dir/agy.pkg" -C "$LOCAL_SHARE"
-      local found_agy
-      found_agy=$(find "$LOCAL_SHARE" -type f -name "agy" -perm -u+x | head -n 1 || true)
-      [ -n "$found_agy" ] && ln -sf "$found_agy" "$LOCAL_BIN/agy"
-    else
-      install -m 0755 "$tmp_dir/agy.pkg" "$LOCAL_BIN/agy"
-    fi
-  fi
-
-  if [ -n "$ANTIGRAVITY_DESKTOP_URL" ] && [ "$INSTALL_DESKTOP" = true ]; then
+  if [ -n "$ANTIGRAVITY_DESKTOP_URL" ]; then
     echo "[USER] Download Antigravity Desktop..."
     curl -fsSL "$ANTIGRAVITY_DESKTOP_URL" -o "$tmp_dir/desktop.pkg"
     if file "$tmp_dir/desktop.pkg" 2>/dev/null | grep -qiE "gzip|tar|xz"; then
@@ -249,11 +266,8 @@ install_via_user_space() {
     else
       install -m 0755 "$tmp_dir/desktop.pkg" "$LOCAL_SHARE/antigravity"
     fi
-  fi
-
-  # Fallback predefinito: scarica il .deb ufficiale via apt-get download ed estrae in ~/.local
-  if [ -z "$ANTIGRAVITY_CLI_URL" ] && [ -z "$ANTIGRAVITY_DESKTOP_URL" ]; then
-    prepare_disk_space
+  else
+    prepare_disk_space || return 1
     configure_apt_repo
     echo "[USER] Download pacchetto .deb ufficiale ed estrazione in $LOCAL_SHARE..."
     (
@@ -267,29 +281,42 @@ install_via_user_space() {
   fi
 }
 
-echo ""
-echo "Scegli il metodo di installazione di Antigravity:"
-echo "  [1] Repository ufficiale Debian (APT di sistema - consigliato, usa sudo)"
-echo "  [2] Estrazione in spazio utente (~/.local - senza installazione di sistema)"
-read -r -p "Scelta [1/2, Invio=1]: " method_choice
-method_choice="${method_choice:-1}"
+# ------------------------------------------------------------------------------
+# 6. Esecuzione installazione (CLI prima, poi Desktop su scelta)
+# ------------------------------------------------------------------------------
+if [ "$INSTALL_CLI" = true ]; then
+  install_cli_official || true
+fi
 
-case "$method_choice" in
-  2)
-    install_via_user_space
-    ;;
-  *)
-    install_via_apt_repo
-    ;;
-esac
+if [ "$INSTALL_DESKTOP" = true ]; then
+  echo ""
+  echo "Scegli il metodo di installazione di Antigravity Desktop (Livello 2):"
+  echo "  [1] Repository ufficiale Debian (APT di sistema - consigliato, usa sudo)"
+  echo "  [2] Estrazione in spazio utente (~/.local - senza installazione di sistema)"
+  echo "  [3] Salta Antigravity Desktop (mantieni solo CLI 'agy' su Livello 0)"
+  read -r -p "Scelta [1-3, Invio=1]: " method_choice
+  method_choice="${method_choice:-1}"
+
+  case "$method_choice" in
+    2)
+      install_desktop_user_space || true
+      ;;
+    3)
+      echo "[INFO] Installazione Antigravity Desktop saltata."
+      ;;
+    *)
+      install_desktop_apt || true
+      ;;
+  esac
+fi
 
 ensure_path_profile
 link_agy_if_found
 
 # ------------------------------------------------------------------------------
-# 5. Wrapper sicuro con gnome-libsecret per Antigravity Desktop
+# 7. Wrapper sicuro con gnome-libsecret per Antigravity Desktop
 # ------------------------------------------------------------------------------
-if [ "$INSTALL_DESKTOP" = true ]; then
+if [ "$INSTALL_DESKTOP" = true ] && [ -n "$(find_desktop_bin || true)" ]; then
   cat << 'EOF' > "$LOCAL_BIN/antigravity-desktop"
 #!/usr/bin/env bash
 # Wrapper SOIA v2: avvia Antigravity Desktop usando il portachiavi di sistema
@@ -330,7 +357,7 @@ check_installed
 echo ""
 
 # ------------------------------------------------------------------------------
-# 6. Guida al primo login OAuth Google
+# 8. Guida al primo login OAuth Google
 # ------------------------------------------------------------------------------
 echo "------------------------------------------------------------------------"
 echo " Configurazione OAuth Google & Portachiavi (gnome-keyring)"

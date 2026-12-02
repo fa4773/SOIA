@@ -15,6 +15,7 @@
 set -u
 
 export PATH="$HOME/.local/bin:$PATH"
+export SOIA_SESSION_ACTIVE=1
 SOIA_CONFIG_DIR="$HOME/.config/soia"
 PERSIST_MARKER="$SOIA_CONFIG_DIR/persistence-configured"
 PERSIST_MODE_FILE="$SOIA_CONFIG_DIR/persistence-mode"
@@ -248,7 +249,7 @@ while true; do
       ;;
     6)
       echo "[SOIA] Avvio shell Bash. Digita 'exit' per tornare al menu SOIA."
-      bash -l || true
+      bash || true
       ;;
     7)
       sudo systemctl reboot

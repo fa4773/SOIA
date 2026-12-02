@@ -290,7 +290,7 @@ cat << 'SH' > /etc/skel/.bash_profile
 [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
 export PATH="$HOME/.local/bin:$PATH"
 
-if [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(tty 2>/dev/null || true)" = "/dev/tty1" ]; then
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${SOIA_SESSION_ACTIVE:-}" ] && [ "$(tty 2>/dev/null || true)" = "/dev/tty1" ]; then
   if [ -x /usr/local/bin/soia-session ]; then
     exec /usr/local/bin/soia-session
   fi
