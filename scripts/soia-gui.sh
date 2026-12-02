@@ -99,13 +99,13 @@ echo "[SOIA] Passaggio al Livello 2 (Ambiente Grafico Wayland)..."
 echo "[SOIA] Scorciatoia per chiudere la GUI e tornare al Livello 0: Super+Shift+E"
 
 if command -v labwc >/dev/null 2>&1; then
-  if ! labwc -C "$LABWC_USER_DIR" -s "$LABWC_USER_DIR/autostart" 2>"$LOG_FILE"; then
+  if ! labwc -C "$LABWC_USER_DIR" 2>"$LOG_FILE"; then
     if [ "${WLR_RENDERER:-}" != "pixman" ]; then
       echo "[SOIA-GUI] Avvio grafico hardware fallito, riprovo con renderer software (pixman)..."
       export WLR_RENDERER=pixman
       export WLR_NO_HARDWARE_CURSORS=1
       export LIBGL_ALWAYS_SOFTWARE=1
-      labwc -C "$LABWC_USER_DIR" -s "$LABWC_USER_DIR/autostart" 2>>"$LOG_FILE" || {
+      labwc -C "$LABWC_USER_DIR" 2>>"$LOG_FILE" || {
         echo "[SOIA-GUI] Errore avvio labwc. Log: $LOG_FILE" >&2
         tail -n 20 "$LOG_FILE" 2>/dev/null || true
         exit 1

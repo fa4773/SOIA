@@ -3,9 +3,9 @@
 # SOIA v2 - Installer First-Boot per Antigravity CLI (`agy`) e Desktop
 # ==============================================================================
 # La ISO open-source di SOIA non include binari proprietari di Antigravity.
-# Questo script verifica la rete, scarica e installa Antigravity CLI e Desktop
-# in spazio utente (~/.local) oppure tramite repository ufficiale Debian APT,
-# configura `--password-store=gnome-libsecret` e guida il login OAuth Google.
+# Questo script verifica la rete e lo spazio libero, configura il repository
+# ufficiale Debian APT di Antigravity (o l'estrazione in ~/.local), imposta
+# `--password-store=gnome-libsecret` e guida il primo login OAuth Google.
 # ==============================================================================
 
 set -euo pipefail
@@ -14,8 +14,7 @@ LOCAL_BIN="$HOME/.local/bin"
 LOCAL_SHARE="$HOME/.local/share/antigravity"
 DESKTOP_DIR="$HOME/.local/share/applications"
 
-# URL ufficiali / override tramite variabili d'ambiente
-ANTIGRAVITY_INSTALL_URL="${ANTIGRAVITY_INSTALL_URL:-https://antigravity.google/install.sh}"
+# Repository ufficiale Debian APT di Antigravity (override via env)
 ANTIGRAVITY_APT_REPO="${ANTIGRAVITY_APT_REPO:-https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/ antigravity-debian main}"
 ANTIGRAVITY_APT_KEY_URL="${ANTIGRAVITY_APT_KEY_URL:-https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg}"
 ANTIGRAVITY_CLI_URL="${ANTIGRAVITY_CLI_URL:-}"
@@ -29,7 +28,7 @@ show_help() {
   cat << 'EOF'
 Uso: soia-install-antigravity [OPZIONI]
 
-Installa Antigravity CLI (`agy`) e Antigravity Desktop in modalità pulita
+Installa Antigravity CLI (`agy`) e Antigravity Desktop in modalita pulita
 al primo avvio, configurando il portachiavi gnome-keyring/libsecret e
 guidando il primo login OAuth Google.
 
@@ -66,15 +65,50 @@ done
 
 export PATH="$LOCAL_BIN:$PATH"
 
+find_desktop_bin() {
+  if [ -x /usr/bin/antigravity ]; then
+    echo "/usr/bin/antigravity"
+  elif [ -x "$LOCAL_SHARE/usr/bin/antigravity" ]; then
+    echo "$LOCAL_SHARE/usr/bin/antigravity"
+  elif [ -x "$LOCAL_SHARE/usr/share/antigravity/antigravity" ]; then
+    echo "$LOCAL_SHARE/usr/share/antigravity/antigravity"
+  elif [ -x "$LOCAL_SHARE/antigravity" ]; then
+    echo "$LOCAL_SHARE/antigravity"
+  elif command -v antigravity >/dev/null 2>&1; then
+    command -v antigravity
+  fi
+}
+
+link_agy_if_found() {
+  if command -v agy >/dev/null 2>&1; then
+    return 0
+  fi
+  local candidate
+  for candidate in \
+    /usr/bin/agy \
+    /usr/share/antigravity/bin/agy \
+    /usr/share/antigravity/resources/app/bin/agy \
+    "$LOCAL_SHARE/usr/bin/agy" \
+    "$LOCAL_SHARE/usr/share/antigravity/bin/agy" \
+    "$LOCAL_SHARE/agy"; do
+    if [ -x "$candidate" ]; then
+      ln -sf "$candidate" "$LOCAL_BIN/agy"
+      return 0
+    fi
+  done
+}
+
 check_installed() {
+  local desktop_bin
+  desktop_bin="$(find_desktop_bin || true)"
   echo "=== Stato installazione Antigravity ==="
   if command -v agy >/dev/null 2>&1; then
     echo " [OK] Antigravity CLI     : $(command -v agy)"
   else
-    echo " [--] Antigravity CLI     : non trovato"
+    echo " [--] Antigravity CLI     : non trovato separatamente"
   fi
-  if command -v antigravity >/dev/null 2>&1 || [ -x "$LOCAL_SHARE/antigravity" ]; then
-    echo " [OK] Antigravity Desktop : presente"
+  if [ -n "$desktop_bin" ]; then
+    echo " [OK] Antigravity Desktop : $desktop_bin"
   else
     echo " [--] Antigravity Desktop : non trovato"
   fi
@@ -99,7 +133,7 @@ check_network() {
 }
 
 echo "========================================================================"
-echo "        SOIA v2 — Installer First-Boot Antigravity CLI & Desktop        "
+echo "        SOIA v2 - Installer First-Boot Antigravity CLI & Desktop        "
 echo "========================================================================"
 
 if ! check_network; then
@@ -133,9 +167,44 @@ ensure_path_profile() {
 }
 
 # ------------------------------------------------------------------------------
-# 3. Installazione via spazio utente (~/.local) o repository ufficiale APT
+# 3. Controllo spazio libero su / (importante in sessione Live in RAM)
 # ------------------------------------------------------------------------------
-install_via_apt_repo() {
+prepare_disk_space() {
+  sudo apt-get clean >/dev/null 2>&1 || true
+
+  local free_mb
+  free_mb=$(df -Pm / | awk 'NR==2 { print $4 }')
+  echo "[SPAZIO] Spazio disponibile su /: ${free_mb} MB (richiesti almeno ~1000 MB)"
+
+  if [ "${free_mb:-0}" -lt 1000 ] && mountpoint -q /run/live/overlay 2>/dev/null; then
+    echo "[AVVISO] Sessione Live in RAM con spazio scrivibile limitato (${free_mb} MB)."
+    read -r -p "Vuoi espandere l'overlay Live al 75% della RAM disponibile? [S/n] " exp_ans
+    case "${exp_ans,,}" in
+      n|no) ;;
+      *)
+        sudo mount -o remount,size=75% /run/live/overlay 2>/dev/null || true
+        free_mb=$(df -Pm / | awk 'NR==2 { print $4 }')
+        echo "[SPAZIO] Nuovo spazio disponibile su /: ${free_mb} MB"
+        ;;
+    esac
+  fi
+
+  if [ "${free_mb:-0}" -lt 950 ]; then
+    echo "[AVVISO] Spazio libero inferiore a 950 MB (${free_mb} MB)."
+    echo "         Per installare il pacchetto completo (~730 MB estratti) in Live"
+    echo "         servono almeno 4 GB di RAM oppure una partizione persistente."
+    read -r -p "Vuoi continuare comunque? [s/N] " cont_ans
+    case "${cont_ans,,}" in
+      s|si|sì|y|yes) ;;
+      *) exit 1 ;;
+    esac
+  fi
+}
+
+# ------------------------------------------------------------------------------
+# 4. Configurazione repository APT ufficiale e metodi di installazione
+# ------------------------------------------------------------------------------
+configure_apt_repo() {
   echo "[APT] Configurazione repository ufficiale Debian per Antigravity..."
   sudo mkdir -p /etc/apt/keyrings
   curl -fsSL "$ANTIGRAVITY_APT_KEY_URL" \
@@ -143,7 +212,14 @@ install_via_apt_repo() {
   echo "deb [signed-by=/etc/apt/keyrings/antigravity-repo-key.gpg] $ANTIGRAVITY_APT_REPO" \
     | sudo tee /etc/apt/sources.list.d/antigravity.list >/dev/null
   sudo apt-get update -y
+}
+
+install_via_apt_repo() {
+  prepare_disk_space
+  configure_apt_repo
   sudo apt-get install -y antigravity
+  # Libera subito i ~160 MB del file .deb dalla cache APT
+  sudo apt-get clean >/dev/null 2>&1 || true
 }
 
 install_via_user_space() {
@@ -175,39 +251,43 @@ install_via_user_space() {
     fi
   fi
 
-  # Se non sono stati forniti URL diretti, usa lo script di installazione ufficiale
+  # Fallback predefinito: scarica il .deb ufficiale via apt-get download ed estrae in ~/.local
   if [ -z "$ANTIGRAVITY_CLI_URL" ] && [ -z "$ANTIGRAVITY_DESKTOP_URL" ]; then
-    echo "[USER] Scaricamento installer ufficiale da $ANTIGRAVITY_INSTALL_URL ..."
-    if curl -fsSL "$ANTIGRAVITY_INSTALL_URL" -o "$tmp_dir/install.sh"; then
-      PREFIX="$HOME/.local" bash "$tmp_dir/install.sh"
-    else
-      echo "[AVVISO] Installer rapido non raggiungibile ($ANTIGRAVITY_INSTALL_URL)."
-      echo "         Provo il fallback tramite repository APT ufficiale Debian..."
-      install_via_apt_repo
+    prepare_disk_space
+    configure_apt_repo
+    echo "[USER] Download pacchetto .deb ufficiale ed estrazione in $LOCAL_SHARE..."
+    (
+      cd "$tmp_dir"
+      apt-get download antigravity
+      dpkg-deb -x antigravity_*.deb "$LOCAL_SHARE"
+    )
+    if [ -x "$LOCAL_SHARE/usr/bin/antigravity" ]; then
+      ln -sf "$LOCAL_SHARE/usr/bin/antigravity" "$LOCAL_BIN/antigravity"
     fi
   fi
 }
 
 echo ""
 echo "Scegli il metodo di installazione di Antigravity:"
-echo "  [1] Spazio utente (~/.local) — consigliato per ISO live / USB / stateless"
-echo "  [2] Repository ufficiale Debian (APT di sistema — richiede sudo)"
+echo "  [1] Repository ufficiale Debian (APT di sistema - consigliato, usa sudo)"
+echo "  [2] Estrazione in spazio utente (~/.local - senza installazione di sistema)"
 read -r -p "Scelta [1/2, Invio=1]: " method_choice
 method_choice="${method_choice:-1}"
 
 case "$method_choice" in
   2)
-    install_via_apt_repo
+    install_via_user_space
     ;;
   *)
-    install_via_user_space
+    install_via_apt_repo
     ;;
 esac
 
 ensure_path_profile
+link_agy_if_found
 
 # ------------------------------------------------------------------------------
-# 4. Wrapper sicuro con gnome-libsecret per Antigravity Desktop
+# 5. Wrapper sicuro con gnome-libsecret per Antigravity Desktop
 # ------------------------------------------------------------------------------
 if [ "$INSTALL_DESKTOP" = true ]; then
   cat << 'EOF' > "$LOCAL_BIN/antigravity-desktop"
@@ -220,10 +300,12 @@ if grep -q "nomodeset" /proc/cmdline 2>/dev/null; then
   EXTRA_FLAGS="$EXTRA_FLAGS --disable-gpu"
 fi
 
-if [ -x "$HOME/.local/share/antigravity/antigravity" ]; then
-  exec "$HOME/.local/share/antigravity/antigravity" $EXTRA_FLAGS "$@"
-elif command -v antigravity >/dev/null 2>&1; then
+if command -v antigravity >/dev/null 2>&1; then
   exec antigravity $EXTRA_FLAGS "$@"
+elif [ -x "$HOME/.local/share/antigravity/usr/bin/antigravity" ]; then
+  exec "$HOME/.local/share/antigravity/usr/bin/antigravity" $EXTRA_FLAGS "$@"
+elif [ -x "$HOME/.local/share/antigravity/antigravity" ]; then
+  exec "$HOME/.local/share/antigravity/antigravity" $EXTRA_FLAGS "$@"
 else
   echo "[ERRORE] Binario Antigravity Desktop non trovato." >&2
   exit 1
@@ -248,7 +330,7 @@ check_installed
 echo ""
 
 # ------------------------------------------------------------------------------
-# 5. Guida al primo login OAuth Google
+# 6. Guida al primo login OAuth Google
 # ------------------------------------------------------------------------------
 echo "------------------------------------------------------------------------"
 echo " Configurazione OAuth Google & Portachiavi (gnome-keyring)"
@@ -272,7 +354,10 @@ if command -v agy >/dev/null 2>&1; then
       fi
       ;;
   esac
+elif [ -x "$LOCAL_BIN/antigravity-desktop" ]; then
+  echo "[INFO] Antigravity Desktop installato."
+  echo "       Avvia il Livello 2 con 'soia-gui' per completare il login OAuth Google."
 else
-  echo "[AVVISO] 'agy' non risulta ancora nel PATH corrente. Controlla l'output sopra"
+  echo "[AVVISO] Antigravity non risulta ancora nel PATH corrente. Controlla l'output sopra"
   echo "         o apri una nuova shell di login con: source ~/.profile"
 fi

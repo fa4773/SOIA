@@ -120,13 +120,15 @@ print_banner() {
   persist_mode="$(get_persistence_mode)"
   if command -v agy >/dev/null 2>&1; then
     agy_status="Installato ($(command -v agy))"
+  elif command -v antigravity >/dev/null 2>&1 || [ -x "$HOME/.local/bin/antigravity-desktop" ]; then
+    agy_status="Desktop installato (avvia 'soia-gui')"
   else
     agy_status="Non installato (esegui 'soia-install-antigravity')"
   fi
 
   clear
   echo "========================================================================"
-  echo "                 SOIA v2 — Livello 0 (Console Pura CLI)                 "
+  echo "                 SOIA v2 - Livello 0 (Console Pura CLI)                 "
   echo "========================================================================"
   echo " Utente      : $(whoami)@$(hostname) | TTY: $(tty 2>/dev/null || echo tty1)"
   echo " RAM         : $ram_info"
@@ -215,9 +217,9 @@ while true; do
 
   echo ""
   echo "------------------------------------------------------------------------"
-  echo " Menu Livello 0 — Cosa vuoi fare?"
+  echo " Menu Livello 0 - Cosa vuoi fare?"
   echo "   [1] Avvia / Rilancia Antigravity CLI (agy)"
-  echo "   [2] Passa al Livello 2 — Ambiente Grafico (soia-gui)"
+  echo "   [2] Passa al Livello 2 - Ambiente Grafico (soia-gui)"
   echo "   [3] Configura Rete / Wi-Fi (nmtui)"
   echo "   [4] Wizard Persistenza Locale / USB / Cloud (soia-setup-persistence)"
   echo "   [5] Installa / Aggiorna Antigravity (soia-install-antigravity)"

@@ -78,7 +78,7 @@ sleep 2
 echo "=== [4/4] Avvio QEMU + noVNC ==="
 QEMU_ARGS=(
   -cdrom "$ISO_FILE"
-  -m 2048
+  -m 4096
   -smp 2
   -vga virtio
   -usb

@@ -97,6 +97,7 @@ gnome-keyring
 libpam-gnome-keyring
 libsecret-1-0
 libsecret-tools
+libnss3
 
 # Livello 2 On-Demand: Compositore Wayland ultra-leggero + Browser isolato + Terminale
 # Nota: usiamo systemd-logind nativo (NO seatd) per mantenere Ctrl+Alt+F2/F3 puliti
@@ -187,7 +188,7 @@ cp "$REPO_ROOT/scripts/soia-setup-persistence.sh" \
 # Banner di login pulito per agetty su tty1
 cat << 'EOF' > config/includes.chroot/etc/soia/issue
 ========================================================================
-  SOIA v2 — Sistema Operativo Intelligenza Artificiale (Debian + agy)
+  SOIA v2 - Sistema Operativo Intelligenza Artificiale (Debian + agy)
   Livello 0 Console CLI | Utente Live predefinito: soia (password: soia)
 ========================================================================
 
@@ -238,6 +239,16 @@ cat << 'EOF' > config/hooks/live/01-setup-soia-v2.hook.chroot
 #!/bin/sh
 set -e
 echo "[SOIA v2] Esecuzione hook 01-setup-soia-v2.hook.chroot..."
+
+# 0. Hostname di sistema SOIA
+echo "soia" > /etc/hostname
+if [ -f /etc/hosts ]; then
+  if grep -q '^127\.0\.1\.1' /etc/hosts; then
+    sed -i 's/^127\.0\.1\.1.*/127.0.1.1\tsoia/' /etc/hosts
+  else
+    printf '127.0.1.1\tsoia\n' >> /etc/hosts
+  fi
+fi
 
 # 1. Creazione utente 'soia' con gruppi hardware/rete e sudo NOPASSWD
 if ! id -u soia >/dev/null 2>&1; then

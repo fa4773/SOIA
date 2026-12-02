@@ -79,7 +79,7 @@ mark_configured() {
 setup_local_profile() {
   echo ""
   echo "========================================================================"
-  echo "   PROFILO 1 — Installazione Locale su Disco (Standard o /home LUKS2)   "
+  echo "   PROFILO 1 - Installazione Locale su Disco (Standard o /home LUKS2)   "
   echo "========================================================================"
   echo " Dischi rilevati:"
   lsblk -d -p -n -l -o NAME,SIZE,MODEL,TRAN | grep -v "loop" || true
@@ -101,7 +101,7 @@ setup_local_profile() {
 
   echo ""
   echo "Tipo di /home da creare:"
-  echo "  [1] /home cifrata con LUKS2 (consigliato — protegge portachiavi e dati)"
+  echo "  [1] /home cifrata con LUKS2 (consigliato - protegge portachiavi e dati)"
   echo "  [2] /home standard ext4 non cifrata"
   read -r -p "Scelta [1/2, Invio=1]: " home_enc_choice
   home_enc_choice="${home_enc_choice:-1}"
@@ -205,7 +205,7 @@ EOF
 setup_portable_profile() {
   echo ""
   echo "========================================================================"
-  echo "     PROFILO 2 — Portatile (Live USB + Partizione Persistente)          "
+  echo "     PROFILO 2 - Portatile (Live USB + Partizione Persistente)          "
   echo "========================================================================"
 
   local PERSIST_DEV
@@ -288,7 +288,7 @@ EOF
 setup_cloud_profile() {
   echo ""
   echo "========================================================================"
-  echo "   PROFILO 3 — Cloud-First / Stateless (RAM + Google Drive + Git)       "
+  echo "   PROFILO 3 - Cloud-First / Stateless (RAM + Google Drive + Git)       "
   echo "========================================================================"
   echo " Il sistema resta pulito in RAM. Workspace su Google Drive (rclone) e"
   echo " configurazioni/pacchetti ripristinati da repository Git privato."
@@ -378,7 +378,7 @@ EOF
 # ==============================================================================
 clear
 echo "========================================================================"
-echo "           SOIA v2 — Wizard Strategia di Persistenza & Storage          "
+echo "           SOIA v2 - Wizard Strategia di Persistenza & Storage          "
 echo "========================================================================"
 echo " Scegli come salvare i tuoi dati, portachiavi e configurazioni:"
 echo ""
