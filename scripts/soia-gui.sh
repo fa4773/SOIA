@@ -77,9 +77,20 @@ if [ ! -f "$LABWC_USER_DIR/autostart" ] && [ -f "$LABWC_SYS_DIR/autostart" ]; th
   chmod +x "$LABWC_USER_DIR/autostart"
 fi
 
-# Variabili d'ambiente Wayland
+WAYBAR_USER_DIR="$HOME/.config/waybar"
+WAYBAR_SYS_DIR="/etc/soia/wayland/waybar"
+mkdir -p "$WAYBAR_USER_DIR"
+if [ ! -f "$WAYBAR_USER_DIR/config.jsonc" ] && [ -f "$WAYBAR_SYS_DIR/config.jsonc" ]; then
+  cp "$WAYBAR_SYS_DIR/config.jsonc" "$WAYBAR_USER_DIR/config.jsonc"
+fi
+if [ ! -f "$WAYBAR_USER_DIR/style.css" ] && [ -f "$WAYBAR_SYS_DIR/style.css" ]; then
+  cp "$WAYBAR_SYS_DIR/style.css" "$WAYBAR_USER_DIR/style.css"
+fi
+
+# Variabili d'ambiente Wayland e tastiera italiana
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=labwc:wlroots
+export XKB_DEFAULT_LAYOUT="${XKB_DEFAULT_LAYOUT:-it}"
 export MOZ_ENABLE_WAYLAND=1
 export GDK_BACKEND=wayland
 export QT_QPA_PLATFORM=wayland

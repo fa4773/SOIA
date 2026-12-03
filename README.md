@@ -6,17 +6,20 @@ SOIA v2 evolve l'architettura originale (archiviata sul branch `legacy-tauri` e 
 
 ---
 
-## Architettura a Due Stadi (Livello 0 + Livello 2)
+## Esperienza d'Uso Semplificata (Prova Live + Installazione Dual Boot)
 
-SOIA v2 elimina il sovraccarico di un ambiente desktop sempre acceso, separando il controllo operativo puro dalla sessione grafica su richiesta:
+SOIA v2 è progettato per essere utilizzabile subito anche da utenti non esperti, mantenendo la modalità console CLI per utenti avanzati:
 
-| Livello | Ruolo | Componenti | Consumo RAM indicativo |
-| :--- | :--- | :--- | :--- |
-| **Livello 0 (Default al Boot)** | Console Pura CLI su `tty1` | Debian Trixie minimale + `soia-session` + **Antigravity CLI (`agy`)** | ~250 MB |
-| **Livello 2 (On-Demand)** | Ambiente Grafico Completo | Compositore Wayland **`labwc`** + **Antigravity Desktop** + **Firefox ESR** + `foot` | Avviato solo su richiesta |
+| Modalità | Come si avvia | Cosa offre |
+| :--- | :--- | :--- |
+| **Prova Live (Default)** | Voce 1 GRUB (*Avvia SOIA*) | Autologin diretto in ambiente grafico leggero (`labwc` + barra `Waybar`), tastiera italiana, Wi-Fi cliccabile e **Antigravity già pronto** senza toccare il disco. |
+| **Installazione su Disco (Dual Boot / Wipe)** | Pulsante **Installa SOIA** sulla barra in Live | Installer grafico **Calamares** con `os-prober`: permette di affiancare SOIA a Windows/Linux (Dual Boot) o sostituire il sistema esistente scegliendo utente, password e cifratura. |
+| **Live con Persistenza USB** | Voce 2 GRUB (*Persistenza USB*) | Salva dati, reti e credenziali direttamente sulla chiavetta USB. |
+| **Modalità Esperto (Livello 0 CLI)** | GRUB → *Opzioni Avanzate* → *Console Pura* | Console testuale minimale su `tty1` (~250 MB RAM) con `soia-session` e `agy`. |
 
-- **Passaggio da Livello 0 a Livello 2:** esegui `soia-gui` dal terminale (oppure chiedilo ad Antigravity). Se il sistema rileva `nomodeset` o problemi GPU, `soia-gui` applica automaticamente il fallback software (`WLR_RENDERER=pixman`), forzabile anche con `soia-gui --software`.
-- **Rientro al Livello 0:** chiudendo `labwc` (`Super + Shift + E`), il compositore Wayland termina, tutta la memoria grafica viene liberata e l'utente rientra istantaneamente alla console CLI su `tty1`.
+### Barra Superiore (`Waybar`) e Ottimizzazioni Prestazioni
+- **Pulsanti cliccabili**: `Antigravity`, `Browser` (avviato solo su richiesta per risparmiare RAM), `Terminale`, `Installa SOIA` (visibile solo in Live), `Wi-Fi`, `RAM`, `Aggiorna` (`soia-update`) e `Spegni` (`soia-power`).
+- **Prestazioni su mini-PC / USB**: compressione SquashFS **`zstd`**, swap compressa in RAM (**`zram-tools`** al 50%), accelerazione Mesa VA/Vulkan e nessun avvio automatico simultaneo di Firefox ESR.
 
 ### Scorciatoie Tastiera in Livello 2 (`labwc`)
 

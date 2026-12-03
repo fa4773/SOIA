@@ -15,8 +15,7 @@
 [Unit]
 Description=SOIA v2 Console Session on %I (Livello 0)
 Documentation=https://github.com/fa4773/SOIA
-After=systemd-user-sessions.service plymouth-quit-wait.service network-online.target rc-local.service
-Wants=network-online.target
+After=systemd-user-sessions.service plymouth-quit-wait.service rc-local.service
 Before=getty.target
 IgnoreOnIsolate=yes
 Conflicts=getty@tty1.service

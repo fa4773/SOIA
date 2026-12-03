@@ -1,0 +1,68 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "spacing": 6,
+  "modules-left": [
+    "custom/antigravity",
+    "custom/browser",
+    "custom/terminal",
+    "custom/install"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "network",
+    "memory",
+    "custom/update",
+    "custom/power"
+  ],
+  "custom/antigravity": {
+    "format": "Antigravity",
+    "tooltip-format": "Apri Antigravity Desktop (Super+A)",
+    "on-click": "antigravity-desktop &"
+  },
+  "custom/browser": {
+    "format": "Browser",
+    "tooltip-format": "Apri Firefox ESR (Super+B)",
+    "on-click": "firefox-esr &"
+  },
+  "custom/terminal": {
+    "format": "Terminale",
+    "tooltip-format": "Apri Terminale (Super+Invio)",
+    "on-click": "foot &"
+  },
+  "custom/install": {
+    "exec": "echo 'Installa SOIA'",
+    "exec-if": "test -d /run/live/medium",
+    "interval": 60,
+    "tooltip-format": "Installa SOIA su disco (Dual Boot o sostituzione)",
+    "on-click": "soia-install-system &"
+  },
+  "clock": {
+    "format": "{:%H:%M  %d/%m/%Y}",
+    "tooltip-format": "{:%A %d %B %Y}"
+  },
+  "network": {
+    "format-wifi": "Wi-Fi: {essid}",
+    "format-ethernet": "Rete: Cavo",
+    "format-disconnected": "Wi-Fi: Offline",
+    "tooltip-format": "Clicca per configurare Wi-Fi e reti",
+    "on-click": "sh -c 'if command -v nm-connection-editor >/dev/null 2>&1; then nm-connection-editor & else foot -e nmtui & fi'"
+  },
+  "memory": {
+    "format": "RAM {percentage}%",
+    "tooltip-format": "{used:0.1f} GB / {total:0.1f} GB usati"
+  },
+  "custom/update": {
+    "format": "Aggiorna",
+    "tooltip-format": "Aggiorna SOIA e Antigravity",
+    "on-click": "foot -e soia-update &"
+  },
+  "custom/power": {
+    "format": "Spegni",
+    "tooltip-format": "Spegni, riavvia o passa alla console CLI",
+    "on-click": "foot -e soia-power &"
+  }
+}
