@@ -43,7 +43,7 @@ if command -v wireplumber >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x wireplumbe
   wireplumber >/dev/null 2>&1 &
 fi
 
-# 4. Barra superiore Waybar (pulsanti cliccabili per utenti non tecnici)
+# 4. Barra superiore Waybar + applet di rete nella system tray
 if command -v waybar >/dev/null 2>&1; then
   if [ -f "$HOME/.config/waybar/config.jsonc" ]; then
     waybar -c "$HOME/.config/waybar/config.jsonc" -s "$HOME/.config/waybar/style.css" >/tmp/soia-waybar.log 2>&1 &
@@ -52,6 +52,23 @@ if command -v waybar >/dev/null 2>&1; then
   else
     waybar >/tmp/soia-waybar.log 2>&1 &
   fi
+fi
+
+# Applet NetworkManager nella tray (mostra reti Wi-Fi al click)
+if command -v nm-applet >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x nm-applet >/dev/null 2>&1; then
+  nm-applet --indicator >/tmp/soia-nm-applet.log 2>&1 &
+fi
+
+# Se all'avvio il sistema è offline e ha una scheda Wi-Fi, propone subito le reti rilevate
+if command -v soia-wifi >/dev/null 2>&1 && command -v nmcli >/dev/null 2>&1; then
+  (
+    sleep 4
+    net_state="$(nmcli -t -f STATE general 2>/dev/null || echo disconnected)"
+    has_wifi="$(nmcli -t -f TYPE device status 2>/dev/null | grep -c '^wifi$' || true)"
+    if [ "$net_state" != "connected" ] && [ "${has_wifi:-0}" -gt 0 ]; then
+      soia-wifi >/tmp/soia-wifi.log 2>&1
+    fi
+  ) &
 fi
 
 # 5. Avvia Antigravity Desktop (Firefox ESR si apre su click dalla barra o Super+B

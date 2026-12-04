@@ -13,6 +13,7 @@
     "clock"
   ],
   "modules-right": [
+    "tray",
     "network",
     "memory",
     "custom/update",
@@ -44,12 +45,16 @@
     "format": "{:%H:%M  %d/%m/%Y}",
     "tooltip-format": "{:%A %d %B %Y}"
   },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 6
+  },
   "network": {
     "format-wifi": "Wi-Fi: {essid}",
     "format-ethernet": "Rete: Cavo",
-    "format-disconnected": "Wi-Fi: Offline",
-    "tooltip-format": "Clicca per configurare Wi-Fi e reti",
-    "on-click": "sh -c 'if command -v nm-connection-editor >/dev/null 2>&1; then nm-connection-editor & else foot -e nmtui & fi'"
+    "format-disconnected": "Wi-Fi: Offline (clicca)",
+    "tooltip-format": "Clicca per scegliere una rete Wi-Fi e inserire la password",
+    "on-click": "soia-wifi &"
   },
   "memory": {
     "format": "RAM {percentage}%",

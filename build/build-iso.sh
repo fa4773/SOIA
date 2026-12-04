@@ -139,6 +139,7 @@ xwayland
 waybar
 foot
 firefox-esr
+zenity
 network-manager
 network-manager-gnome
 wl-clipboard
@@ -146,6 +147,16 @@ x11-xserver-utils
 libgl1-mesa-dri
 libegl1
 libgles2
+libgbm1
+libnspr4
+libnotify4
+libxtst6
+libxkbfile1
+libxcomposite1
+libxdamage1
+libxfixes3
+libxrandr2
+libxshmfence1
 fonts-dejavu-core
 pipewire
 wireplumber
@@ -154,8 +165,11 @@ xdg-utils
 # Installer grafico su disco (Dual Boot + Wipe) e supporto partizioni Windows/UEFI
 calamares
 calamares-settings-debian
+gparted
+nvme-cli
 os-prober
 ntfs-3g
+mtools
 efibootmgr
 grub-efi-amd64
 grub-efi-amd64-bin
@@ -239,6 +253,8 @@ cp "$REPO_ROOT/scripts/soia-install-system.sh" \
   config/includes.chroot/usr/local/bin/soia-install-system
 cp "$REPO_ROOT/scripts/soia-power.sh" \
   config/includes.chroot/usr/local/bin/soia-power
+cp "$REPO_ROOT/scripts/soia-wifi.sh" \
+  config/includes.chroot/usr/local/bin/soia-wifi
 
 # Sessione Wayland SOIA registrata per LightDM (Live + Installato)
 cat << 'EOF' > config/includes.chroot/usr/share/wayland-sessions/soia-labwc.desktop
@@ -297,7 +313,8 @@ sed -i 's/\r$//' \
   config/includes.chroot/usr/local/bin/soia-setup-persistence \
   config/includes.chroot/usr/local/bin/soia-update \
   config/includes.chroot/usr/local/bin/soia-install-system \
-  config/includes.chroot/usr/local/bin/soia-power
+  config/includes.chroot/usr/local/bin/soia-power \
+  config/includes.chroot/usr/local/bin/soia-wifi
 
 chmod +x \
   config/includes.chroot/etc/soia/wayland/labwc/autostart \
@@ -307,7 +324,8 @@ chmod +x \
   config/includes.chroot/usr/local/bin/soia-setup-persistence \
   config/includes.chroot/usr/local/bin/soia-update \
   config/includes.chroot/usr/local/bin/soia-install-system \
-  config/includes.chroot/usr/local/bin/soia-power
+  config/includes.chroot/usr/local/bin/soia-power \
+  config/includes.chroot/usr/local/bin/soia-wifi
 
 # Terminali di emergenza tty2-tty4 sempre disponibili con Ctrl+Alt+F2/F3/F4
 for tty in tty2 tty3 tty4; do
@@ -419,26 +437,83 @@ SH
 
 cp /etc/skel/.bash_profile /home/soia/.bash_profile
 chown -R soia:soia /home/soia
+
+# 5. Ottimizzazioni Calamares per Dual Boot Windows (UEFI 100MB, MSI fallback, offline-safe)
+if [ -f /etc/calamares/modules/partition.conf ]; then
+  if grep -q 'efiSystemPartitionSize:' /etc/calamares/modules/partition.conf; then
+    sed -i 's/efiSystemPartitionSize:.*/efiSystemPartitionSize: 100MiB/' /etc/calamares/modules/partition.conf
+  else
+    printf '\nefiSystemPartitionSize: 100MiB\n' >> /etc/calamares/modules/partition.conf
+  fi
+fi
+
+if [ -f /etc/calamares/modules/bootloader.conf ]; then
+  if grep -q 'efiBootloaderId:' /etc/calamares/modules/bootloader.conf; then
+    sed -i 's/efiBootloaderId:.*/efiBootloaderId: "soia"/' /etc/calamares/modules/bootloader.conf
+  else
+    printf '\nefiBootloaderId: "soia"\n' >> /etc/calamares/modules/bootloader.conf
+  fi
+  if grep -q 'installEFIFallback:' /etc/calamares/modules/bootloader.conf; then
+    sed -i 's/installEFIFallback:.*/installEFIFallback: true/' /etc/calamares/modules/bootloader.conf
+  else
+    printf 'installEFIFallback: true\n' >> /etc/calamares/modules/bootloader.conf
+  fi
+fi
+
+if [ -f /etc/calamares/modules/packages.conf ]; then
+  if grep -q 'skip_if_no_internet:' /etc/calamares/modules/packages.conf; then
+    sed -i 's/skip_if_no_internet:.*/skip_if_no_internet: true/' /etc/calamares/modules/packages.conf
+  else
+    printf '\nskip_if_no_internet: true\n' >> /etc/calamares/modules/packages.conf
+  fi
+fi
 EOF
 chmod +x config/hooks/live/01-setup-soia-v2.hook.chroot
 
-# Hook opzionale (default: attivo): preinstalla Antigravity nella ISO
+# Hook opzionale (default: attivo): preinstalla Antigravity 2.0 (App) + CLI nella ISO
 if [ "$INCLUDE_ANTIGRAVITY" = true ]; then
   cat << 'EOF' > config/hooks/live/02-install-antigravity.hook.chroot
 #!/bin/sh
 set -e
-echo "[SOIA v2] Preinstallazione Antigravity nella ISO..."
+echo "[SOIA v2] Preinstallazione Antigravity 2.0 (App) + CLI nella ISO..."
 
-mkdir -p /etc/apt/keyrings
-curl -fsSL "https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg" \
-  | gpg --dearmor --yes -o /etc/apt/keyrings/antigravity-repo-key.gpg
+ANTIGRAVITY_DOCS_URL="https://antigravity.google/docs/getting-started.md"
+ANTIGRAVITY_FALLBACK_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.38.0-6251994718011392/linux-x64/Antigravity.tar.gz"
 
-echo "deb [signed-by=/etc/apt/keyrings/antigravity-repo-key.gpg] https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/ antigravity-debian main" \
-  > /etc/apt/sources.list.d/antigravity.list
+APP_URL="$(curl -fsSL --max-time 20 "$ANTIGRAVITY_DOCS_URL" 2>/dev/null \
+  | grep -oE 'https://storage\.googleapis\.com/antigravity-public/antigravity-hub/[^)"[:space:]]+/linux-x64/Antigravity\.tar\.gz' \
+  | head -n 1 || true)"
+if [ -z "$APP_URL" ]; then
+  APP_URL="$ANTIGRAVITY_FALLBACK_URL"
+fi
 
-apt-get update -y
-apt-get install -y antigravity
-apt-get clean
+echo "[SOIA v2] Download Antigravity 2.0 App: $APP_URL"
+TMP_AGY="$(mktemp -d)"
+curl -fsSL "$APP_URL" -o "$TMP_AGY/Antigravity.tar.gz"
+mkdir -p "$TMP_AGY/extracted"
+tar -xzf "$TMP_AGY/Antigravity.tar.gz" -C "$TMP_AGY/extracted"
+
+SRC_DIR="$TMP_AGY/extracted"
+TOP_COUNT="$(find "$TMP_AGY/extracted" -mindepth 1 -maxdepth 1 | wc -l)"
+if [ "$TOP_COUNT" -eq 1 ]; then
+  ONLY_DIR="$(find "$TMP_AGY/extracted" -mindepth 1 -maxdepth 1 -type d | head -n 1 || true)"
+  if [ -n "$ONLY_DIR" ]; then
+    SRC_DIR="$ONLY_DIR"
+  fi
+fi
+
+rm -rf /opt/antigravity
+mkdir -p /opt/antigravity
+cp -a "$SRC_DIR/." /opt/antigravity/
+echo "$APP_URL" > /opt/antigravity/.soia-version
+rm -rf "$TMP_AGY"
+
+# Permessi SUID per chrome-sandbox (Electron nativo su Debian)
+SANDBOX_BIN="$(find /opt/antigravity -maxdepth 2 -type f -name 'chrome-sandbox' 2>/dev/null | head -n 1 || true)"
+if [ -n "$SANDBOX_BIN" ]; then
+  chown root:root "$SANDBOX_BIN"
+  chmod 4755 "$SANDBOX_BIN"
+fi
 
 # Wrapper di sistema con integrazione portachiavi gnome-libsecret (valido per tutti gli utenti)
 cat << 'WRAP' > /usr/local/bin/antigravity-desktop
@@ -448,25 +523,30 @@ EXTRA_FLAGS="--password-store=gnome-libsecret --ozone-platform-hint=auto"
 if grep -q "nomodeset" /proc/cmdline 2>/dev/null; then
   EXTRA_FLAGS="$EXTRA_FLAGS --disable-gpu"
 fi
-exec /usr/bin/antigravity $EXTRA_FLAGS "$@"
+for candidate in \
+  /opt/antigravity/Antigravity \
+  /opt/antigravity/antigravity \
+  /usr/bin/antigravity; do
+  if [ -x "$candidate" ]; then
+    exec "$candidate" $EXTRA_FLAGS "$@"
+  fi
+done
+echo "[ERRORE] Binario Antigravity 2.0 non trovato in /opt/antigravity." >&2
+exit 1
 WRAP
 chmod +x /usr/local/bin/antigravity-desktop
 
-# Link CLI 'agy' in /usr/local/bin se fornito dal pacchetto
-for candidate in \
-  /usr/bin/agy \
-  /usr/share/antigravity/bin/agy \
-  /usr/share/antigravity/resources/app/bin/agy; do
-  if [ -x "$candidate" ] && [ ! -e /usr/local/bin/agy ]; then
-    ln -sf "$candidate" /usr/local/bin/agy
-    break
+# Installa anche Antigravity CLI ('agy') in /usr/local/bin se disponibile
+if curl -fsSL "https://antigravity.google/cli/install.sh" | HOME=/root bash >/dev/null 2>&1; then
+  if [ -x /root/.local/bin/agy ]; then
+    install -m 0755 /root/.local/bin/agy /usr/local/bin/agy
   fi
-done
+fi
 
 cat << 'DESK' > /usr/share/applications/antigravity.desktop
 [Desktop Entry]
-Name=Antigravity Desktop
-Comment=Ambiente agentico multi-agente Google Antigravity
+Name=Antigravity 2.0
+Comment=Ambiente agentico multi-agente Google Antigravity 2.0
 Exec=/usr/local/bin/antigravity-desktop %F
 Icon=/usr/share/icons/hicolor/scalable/apps/soia.svg
 Terminal=false
