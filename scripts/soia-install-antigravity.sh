@@ -349,6 +349,10 @@ echo "[ERRORE] Binario Antigravity 2.0 non trovato." >&2
 exit 1
 EOF
   chmod +x "$LOCAL_BIN/antigravity-desktop"
+  if sudo -n true 2>/dev/null || [ "$EUID" -eq 0 ]; then
+    sudo cp "$LOCAL_BIN/antigravity-desktop" /usr/local/bin/antigravity-desktop
+    sudo chmod +x /usr/local/bin/antigravity-desktop
+  fi
 
   cat << EOF > "$DESKTOP_DIR/antigravity.desktop"
 [Desktop Entry]
