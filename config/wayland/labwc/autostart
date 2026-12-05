@@ -50,7 +50,16 @@ if command -v wireplumber >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x wireplumbe
   wireplumber >/dev/null 2>&1 &
 fi
 
-# 4. Barra inferiore Waybar + applet di rete nella system tray
+# 4. Sfondo desktop chiaro SOIA (swaybg) + Barra inferiore Waybar + applet rete
+if command -v swaybg >/dev/null 2>&1; then
+  pkill -x swaybg >/dev/null 2>&1 || true
+  if [ -f /usr/share/backgrounds/soia-wallpaper.png ]; then
+    swaybg -i /usr/share/backgrounds/soia-wallpaper.png -m fill >/dev/null 2>&1 &
+  else
+    swaybg -c '#f1f5f9' >/dev/null 2>&1 &
+  fi
+fi
+
 if command -v waybar >/dev/null 2>&1; then
   if [ -f "$HOME/.config/waybar/config.jsonc" ]; then
     waybar -c "$HOME/.config/waybar/config.jsonc" -s "$HOME/.config/waybar/style.css" >/tmp/soia-waybar.log 2>&1 &

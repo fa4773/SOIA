@@ -111,6 +111,13 @@ if command -v git >/dev/null 2>&1; then
         | sudo tee /usr/share/themes/SOIA-Light/openbox-3/themerc >/dev/null
     fi
 
+    # Installa sfondo desktop chiaro SOIA
+    if [ -f "$TMP_REPO/config/wayland/wallpaper/soia-wallpaper.png" ]; then
+      sudo mkdir -p /usr/share/backgrounds
+      sudo install -m 0644 "$TMP_REPO/config/wayland/wallpaper/soia-wallpaper.png" \
+        /usr/share/backgrounds/soia-wallpaper.png
+    fi
+
     # Installa hook NetworkManager per sincronizzazione automatica della data online
     if [ -f "$TMP_REPO/config/networkmanager/90-soia-sync-time" ]; then
       sudo mkdir -p /etc/NetworkManager/dispatcher.d
@@ -157,7 +164,7 @@ fi
 
 sudo apt-get update
 MISSING_PKGS=""
-for pkg in zenity systemd-timesyncd; do
+for pkg in zenity systemd-timesyncd swaybg; do
   if ! dpkg -s "$pkg" >/dev/null 2>&1; then
     MISSING_PKGS="$MISSING_PKGS $pkg"
   fi
@@ -176,13 +183,17 @@ sudo apt-get upgrade -y
 # ------------------------------------------------------------------------------
 echo ""
 echo "[3/6] Controllo Google Chrome..."
-if ! command -v google-chrome-stable >/dev/null 2>&1; then
-  echo "[INFO] Installazione di Google Chrome (Firefox ESR resta comunque disponibile)..."
+if ! command -v google-chrome-stable >/dev/null 2>&1 && ! command -v google-chrome >/dev/null 2>&1; then
+  echo "[INFO] Scaricamento e installazione di Google Chrome (Firefox ESR resta disponibile)..."
   TMP_CHROME="$(mktemp -d)"
-  if curl -fsSL --max-time 60 "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" \
+  chmod 755 "$TMP_CHROME"
+  if curl -fL --progress-bar --max-time 300 "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" \
     -o "$TMP_CHROME/google-chrome-stable.deb"; then
-    sudo apt-get install -y "$TMP_CHROME/google-chrome-stable.deb" \
-      || echo "[AVVISO] Installazione Google Chrome non riuscita, Firefox ESR rimane attivo."
+    chmod 644 "$TMP_CHROME/google-chrome-stable.deb"
+    if ! sudo apt-get install -y "$TMP_CHROME/google-chrome-stable.deb"; then
+      sudo dpkg -i "$TMP_CHROME/google-chrome-stable.deb" || true
+      sudo apt-get install -f -y || echo "[AVVISO] Installazione Google Chrome non riuscita, Firefox ESR rimane attivo."
+    fi
   else
     echo "[AVVISO] Download Google Chrome non riuscito, Firefox ESR rimane attivo."
   fi
@@ -225,8 +236,12 @@ echo "[6/6] Pulizia file temporanei e applicazione tema/barra..."
 sudo apt-get autoremove -y >/dev/null 2>&1 || true
 sudo apt-get clean >/dev/null 2>&1 || true
 
-# Ricarica subito labwc e Waybar se siamo in sessione grafica
+# Ricarica subito sfondo, labwc e Waybar se siamo in sessione grafica
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  if command -v swaybg >/dev/null 2>&1 && [ -f /usr/share/backgrounds/soia-wallpaper.png ]; then
+    pkill -x swaybg >/dev/null 2>&1 || true
+    nohup swaybg -i /usr/share/backgrounds/soia-wallpaper.png -m fill >/dev/null 2>&1 &
+  fi
   command -v labwc >/dev/null 2>&1 && labwc --reconfigure >/dev/null 2>&1 || true
   if command -v waybar >/dev/null 2>&1; then
     pkill -x waybar >/dev/null 2>&1 || true

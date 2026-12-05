@@ -138,6 +138,7 @@ lightdm-gtk-greeter
 labwc
 xwayland
 waybar
+swaybg
 foot
 firefox-esr
 zenity
@@ -214,6 +215,7 @@ mkdir -p \
   config/includes.chroot/etc/lightdm/lightdm.conf.d \
   config/includes.chroot/etc/default/grub.d \
   config/includes.chroot/usr/share/themes/SOIA-Light/openbox-3 \
+  config/includes.chroot/usr/share/backgrounds \
   config/includes.chroot/usr/share/wayland-sessions \
   config/includes.chroot/usr/local/bin \
   config/includes.chroot/usr/share/icons/hicolor/scalable/apps
@@ -241,6 +243,8 @@ cp "$REPO_ROOT/config/wayland/waybar/style.css" \
   config/includes.chroot/etc/soia/wayland/waybar/style.css
 cp "$REPO_ROOT/config/wayland/foot/foot.ini" \
   config/includes.chroot/etc/soia/wayland/foot/foot.ini
+cp "$REPO_ROOT/config/wayland/wallpaper/soia-wallpaper.png" \
+  config/includes.chroot/usr/share/backgrounds/soia-wallpaper.png
 cp "$REPO_ROOT/config/networkmanager/90-soia-sync-time" \
   config/includes.chroot/etc/NetworkManager/dispatcher.d/90-soia-sync-time
 
@@ -462,9 +466,11 @@ chmod +x /etc/skel/.config/labwc/autostart /home/soia/.config/labwc/autostart
 
 # Installa Google Chrome accanto a Firefox ESR (con fallback silenzioso se offline)
 TMP_CHROME="$(mktemp -d)"
-if curl -fsSL --max-time 60 "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" \
+chmod 755 "$TMP_CHROME"
+if curl -fsSL --max-time 300 "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" \
   -o "$TMP_CHROME/google-chrome-stable.deb" 2>/dev/null; then
-  apt-get install -y "$TMP_CHROME/google-chrome-stable.deb" || true
+  chmod 644 "$TMP_CHROME/google-chrome-stable.deb"
+  apt-get install -y "$TMP_CHROME/google-chrome-stable.deb" || { dpkg -i "$TMP_CHROME/google-chrome-stable.deb" || true; apt-get install -f -y || true; }
 fi
 rm -rf "$TMP_CHROME"
 
