@@ -14,13 +14,38 @@ echo "                 SOIA - Aggiornamento Sistema & AI 2.0                  "
 echo "========================================================================"
 echo ""
 
-if ! ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 && ! curl -fsSIL --max-time 5 https://deb.debian.org >/dev/null 2>&1; then
+if ! ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 && ! curl -fsSIL --max-time 5 http://deb.debian.org >/dev/null 2>&1; then
   echo "[ERRORE] Nessuna connessione Internet rilevata."
   echo "         Connettiti prima al Wi-Fi cliccando su 'Wi-Fi' nella barra in basso."
   echo ""
   read -r -p "Premi Invio per chiudere..." _
   exit 1
 fi
+
+# Sincronizza subito la data via HTTP (senza TLS) PRIMA di git/apt per evitare errori certificati SSL
+quick_http_time_sync() {
+  if command -v curl >/dev/null 2>&1; then
+    local http_date="" remote_epoch="" local_epoch="" diff=0
+    for url in "http://deb.debian.org" "http://www.google.com" "http://cloudflare.com"; do
+      http_date="$(curl -fsSI --max-time 5 "$url" 2>/dev/null \
+        | awk 'BEGIN{IGNORECASE=1} /^date:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit}' || true)"
+      [ -n "$http_date" ] && break
+    done
+    if [ -n "$http_date" ]; then
+      remote_epoch="$(date -u -d "$http_date" +%s 2>/dev/null || true)"
+      local_epoch="$(date -u +%s 2>/dev/null || true)"
+      if [ -n "$remote_epoch" ] && [ -n "$local_epoch" ]; then
+        diff=$(( remote_epoch - local_epoch ))
+        [ "$diff" -lt 0 ] && diff=$(( -diff ))
+        if [ "$diff" -gt 5 ]; then
+          echo "[INFO] Orologio di sistema fuori sincrono (${diff}s), correzione immediata..."
+          sudo date -u -s "@$remote_epoch" >/dev/null 2>&1 || true
+          sudo hwclock --systohc >/dev/null 2>&1 || true
+        fi
+      fi
+    fi
+  fi
+}
 
 # Configura sudo senza password per gli utenti amministratori (%sudo) su PC personale
 configure_nopasswd_sudo() {
@@ -38,19 +63,15 @@ configure_nopasswd_sudo() {
 # ------------------------------------------------------------------------------
 # 1. Self-update script e configurazioni SOIA dal repository GitHub
 # ------------------------------------------------------------------------------
-if [ "${SOIA_UPDATE_REEXEC:-0}" != "1" ] && command -v git >/dev/null 2>&1; then
+if command -v git >/dev/null 2>&1; then
   echo "[1/6] Controllo aggiornamenti SOIA (script, temi chiari e barra da GitHub)..."
   configure_nopasswd_sudo
-
-  # Sincronizza subito la data se lo script è già presente (evita errori SSL/TLS)
-  if command -v soia-sync-time >/dev/null 2>&1; then
-    soia-sync-time || true
-  fi
+  quick_http_time_sync
 
   TMP_REPO="$(mktemp -d)"
   trap 'rm -rf "$TMP_REPO"' EXIT
 
-  if git clone --depth 1 --branch "$SOIA_REPO_BRANCH" "$SOIA_REPO_URL" "$TMP_REPO" >/dev/null 2>&1; then
+  if git clone --depth 1 --branch "$SOIA_REPO_BRANCH" "$SOIA_REPO_URL" "$TMP_REPO"; then
     OLD_SELF_HASH="$(sha256sum /usr/local/bin/soia-update 2>/dev/null | awk '{print $1}' || true)"
 
     # Aggiorna tutti gli script SOIA in /usr/local/bin
@@ -110,8 +131,8 @@ if [ "${SOIA_UPDATE_REEXEC:-0}" != "1" ] && command -v git >/dev/null 2>&1; then
 
     echo "[OK] Script, tema chiaro e configurazioni SOIA sincronizzati."
 
-    # Se soia-update è cambiato, riavvia subito la nuova versione
-    if [ -n "$NEW_SELF_HASH" ] && [ "$OLD_SELF_HASH" != "$NEW_SELF_HASH" ]; then
+    # Se soia-update è cambiato (e non siamo già al re-exec), riavvia subito la nuova versione
+    if [ "${SOIA_UPDATE_REEXEC:-0}" != "1" ] && [ -n "$NEW_SELF_HASH" ] && [ "$OLD_SELF_HASH" != "$NEW_SELF_HASH" ]; then
       echo "[INFO] Avvio della nuova versione di soia-update..."
       export SOIA_UPDATE_REEXEC=1
       exec /usr/local/bin/soia-update

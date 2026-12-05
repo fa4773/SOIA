@@ -32,10 +32,10 @@ if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files systemd-tim
   run_root systemctl restart systemd-timesyncd.service >/dev/null 2>&1 || true
 fi
 
-# 3. Fallback HTTP Date: immediato (funziona anche se la porta UDP 123 NTP è bloccata)
+# 3. Fallback HTTP Date: immediato (usa HTTP così funziona anche con data errata/certificati TLS scaduti o UDP 123 bloccata)
 if command -v curl >/dev/null 2>&1; then
   HTTP_DATE=""
-  for url in "https://www.google.com" "https://deb.debian.org" "https://cloudflare.com"; do
+  for url in "http://deb.debian.org" "http://www.google.com" "http://cloudflare.com"; do
     HTTP_DATE="$(curl -fsSI --max-time 5 "$url" 2>/dev/null \
       | awk 'BEGIN{IGNORECASE=1} /^date:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit}' || true)"
     [ -n "$HTTP_DATE" ] && break
