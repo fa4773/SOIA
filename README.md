@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/fa4773/SOIA/releases/latest"><img alt="Download ISO" src="https://img.shields.io/github/v/release/fa4773/SOIA?style=flat-square&label=download%20ISO&color=4F46E5" /></a>
   <a href="https://github.com/fa4773/SOIA/actions/workflows/build-iso.yml"><img alt="ISO Build" src="https://img.shields.io/github/actions/workflow/status/fa4773/SOIA/build-iso.yml?style=flat-square&label=ISO%20build" /></a>
   <img alt="Base" src="https://img.shields.io/badge/base-Debian%20Trixie-A81D33?style=flat-square" />
   <img alt="Desktop" src="https://img.shields.io/badge/desktop-Wayland%20labwc-4F46E5?style=flat-square" />
@@ -83,7 +84,7 @@ Imagine booting a lightweight mini-PC or USB drive, opening a movie on YouTube i
 ## Quick Start
 
 ### 1. Try SOIA Live (USB — No Disk Changes)
-1. Download the latest `soia-v2-latest-amd64` ISO artifact from [GitHub Actions](https://github.com/fa4773/SOIA/actions/workflows/build-iso.yml) (or build it locally below).
+1. Download the latest `soia-v2-latest-amd64.iso` directly from [GitHub Releases](https://github.com/fa4773/SOIA/releases/latest) (no login required — also available via [GitHub Actions](https://github.com/fa4773/SOIA/actions/workflows/build-iso.yml)).
 2. Flash the ISO to a USB drive using [BalenaEtcher](https://etcher.balena.io/), [Rufus](https://rufus.ie/), or `dd`.
 3. Boot from USB and select **Start SOIA** in GRUB — you land directly on the Live desktop with Antigravity ready.
 
@@ -193,9 +194,9 @@ SOIA/
 SOIA is actively evolving through real daily use. Upcoming ergonomic and distribution improvements include:
 
 - [x] **Quick Volume Slider** — Interactive PipeWire volume slider right on Waybar (`soia-volume`) with scroll & mute support alongside agent control.
-- [x] **Built-in Screenshot Tool** — Preinstalled `grim` for instant Wayland captures via terminal or natural language.
+- [x] **Built-in Screenshot & Screen Recording** — Preinstalled `grim` + `wf-recorder` for instant Wayland captures and demo clips.
+- [x] **GitHub Releases** — Automated direct downloadable ISO images attached to `v2.0-latest` releases.
 - [ ] **Quick Brightness Control** — One-click screen brightness slider for laptops.
-- [ ] **GitHub Releases** — Direct downloadable ISO images attached to versioned releases.
 - [ ] **Dedicated Website** — Product landing page, interactive demos, and full user guide.
 - [ ] **Internationalization** — Seamless English/Italian (and multi-language) first-boot keyboard & locale selector.
 

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" fill="none">
+  <defs>
+    <linearGradient id="sp-bg" x1="0" y1="0" x2="1280" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+    <filter id="sp-shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="640" fill="url(#sp-bg)"/>
+  <circle cx="1140" cy="110" r="240" fill="#6366F1" opacity="0.08"/>
+  <circle cx="120" cy="590" r="220" fill="#4F46E5" opacity="0.06"/>
+
+  <!-- Left Column: Brand & Message -->
+  <!-- Emblem -->
+  <rect x="76" y="88" width="76" height="76" rx="20" fill="#4F46E5"/>
+  <circle cx="114" cy="126" r="25" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="7 4" opacity="0.55"/>
+  <path d="M114 106 L130 126 L114 146 L98 126 Z" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="114" cy="126" r="5.5" fill="#FFFFFF"/>
+
+  <text x="172" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="4" fill="#0F172A">SOIA</text>
+  <rect x="348" y="109" width="144" height="32" rx="16" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2"/>
+  <text x="420" y="130" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.9" fill="#4338CA">AGENT-FIRST OS</text>
+
+  <!-- Headline -->
+  <text x="76" y="246" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#0F172A">The Linux OS operated</text>
+  <text x="76" y="302" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#4F46E5">by an AI agent.</text>
+
+  <!-- Subheadline -->
+  <text x="76" y="362" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#475569">Built on Debian Trixie + Wayland around</text>
+  <text x="76" y="392" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#475569">Google Antigravity. Natural language first.</text>
+
+  <!-- Feature Pills -->
+  <rect x="76" y="440" width="148" height="38" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="150" y="464" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#1E293B">Debian Trixie</text>
+
+  <rect x="236" y="440" width="154" height="38" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="313" y="464" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#1E293B">Wayland labwc</text>
+
+  <rect x="402" y="440" width="136" height="38" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="470" y="464" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#1E293B">Open Source</text>
+
+  <!-- GitHub Footer -->
+  <text x="76" y="556" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="600" fill="#64748B">github.com/fa4773/SOIA</text>
+
+  <!-- Right Column: Stylized SOIA Light Desktop Card -->
+  <g filter="url(#sp-shadow)">
+    <rect x="612" y="88" width="596" height="464" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <!-- Desktop Inner Canvas -->
+    <rect x="626" y="102" width="568" height="392" rx="10" fill="#EEF2FF"/>
+
+    <!-- Mini Chrome Window -->
+    <rect x="642" y="118" width="286" height="358" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+    <rect x="642" y="118" width="286" height="28" rx="10" fill="#F1F5F9"/>
+    <circle cx="660" cy="132" r="4.5" fill="#EF4444"/>
+    <text x="672" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" font-weight="600" fill="#1E293B">YouTube — Chrome</text>
+    <rect x="654" y="158" width="262" height="170" rx="8" fill="#0F172A"/>
+    <circle cx="785" cy="243" r="24" fill="#FFFFFF" opacity="0.18"/>
+    <polygon points="778,231 778,255 798,243" fill="#FFFFFF"/>
+    <rect x="668" y="310" width="234" height="4" rx="2" fill="#334155"/>
+    <rect x="668" y="310" width="110" height="4" rx="2" fill="#EF4444"/>
+    <rect x="654" y="346" width="210" height="12" rx="6" fill="#E2E8F0"/>
+    <rect x="654" y="368" width="146" height="10" rx="5" fill="#F1F5F9"/>
+    <rect x="654" y="394" width="102" height="24" rx="12" fill="#EEF2FF"/>
+    <text x="705" y="410" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" font-weight="600" fill="#4338CA">Volume 75%</text>
+
+    <!-- Mini Antigravity Window -->
+    <rect x="942" y="118" width="236" height="358" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.4"/>
+    <rect x="942" y="118" width="236" height="34" rx="10" fill="#4F46E5"/>
+    <rect x="942" y="140" width="236" height="12" fill="#4F46E5"/>
+    <text x="958" y="140" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Antigravity Agent</text>
+
+    <rect x="962" y="166" width="204" height="44" rx="8" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+    <text x="974" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" font-weight="700" fill="#312E81">You</text>
+    <text x="974" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" fill="#1E293B">Raise volume to 75%</text>
+
+    <rect x="954" y="222" width="212" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="964" y="239" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="9.5" font-weight="700" fill="#4F46E5">SYSTEM COMMAND</text>
+    <text x="964" y="255" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#0F172A">wpctl set-volume 75%</text>
+
+    <rect x="954" y="278" width="212" height="46" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="964" y="296" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Antigravity</text>
+    <text x="964" y="313" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" fill="#334155">Done! Enjoy your movie.</text>
+
+    <rect x="954" y="428" width="212" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="966" y="449" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11" fill="#94A3B8">Ask your OS anything...</text>
+
+    <!-- Mini Waybar -->
+    <rect x="626" y="502" width="568" height="38" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+    <rect x="634" y="509" width="84" height="24" rx="6" fill="#4F46E5"/>
+    <text x="676" y="525" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">Antigravity</text>
+    <rect x="724" y="509" width="60" height="24" rx="6" fill="#F1F5F9"/>
+    <text x="754" y="525" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">Browser</text>
+    <rect x="790" y="509" width="64" height="24" rx="6" fill="#F1F5F9"/>
+    <text x="822" y="525" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">Terminal</text>
+
+    <rect x="1008" y="509" width="62" height="24" rx="6" fill="#F1F5F9"/>
+    <text x="1039" y="525" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="10.5" font-weight="600" fill="#334155">Vol 75%</text>
+    <rect x="1076" y="509" width="54" height="24" rx="6" fill="#F1F5F9"/>
+    <text x="1103" y="525" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="10.5" font-weight="600" fill="#334155">Wi-Fi</text>
+    <rect x="1136" y="509" width="50" height="24" rx="6" fill="#DC2626"/>
+    <text x="1161" y="525" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">Power</text>
+  </g>
+</svg>

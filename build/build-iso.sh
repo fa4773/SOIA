@@ -146,6 +146,7 @@ network-manager
 network-manager-gnome
 wl-clipboard
 grim
+wf-recorder
 x11-xserver-utils
 libgl1-mesa-dri
 libegl1
