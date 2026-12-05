@@ -112,9 +112,10 @@ usbutils
 mesa-va-drivers
 mesa-vulkan-drivers
 
-# Sistema base, systemd, prestazioni RAM (zram) e localizzazione italiana
+# Sistema base, systemd, sincronizzazione orario, prestazioni RAM (zram) e localizzazione italiana
 systemd
 systemd-sysv
+systemd-timesyncd
 dbus-user-session
 sudo
 ca-certificates
@@ -206,10 +207,13 @@ mkdir -p \
   config/includes.chroot/etc/soia/systemd \
   config/includes.chroot/etc/soia/wayland/labwc \
   config/includes.chroot/etc/soia/wayland/waybar \
+  config/includes.chroot/etc/soia/wayland/foot \
+  config/includes.chroot/etc/NetworkManager/dispatcher.d \
   config/includes.chroot/etc/systemd/system \
   config/includes.chroot/etc/systemd/user \
   config/includes.chroot/etc/lightdm/lightdm.conf.d \
   config/includes.chroot/etc/default/grub.d \
+  config/includes.chroot/usr/share/themes/SOIA-Light/openbox-3 \
   config/includes.chroot/usr/share/wayland-sessions \
   config/includes.chroot/usr/local/bin \
   config/includes.chroot/usr/share/icons/hicolor/scalable/apps
@@ -227,10 +231,18 @@ cp "$REPO_ROOT/config/wayland/labwc/rc.xml" \
   config/includes.chroot/etc/soia/wayland/labwc/rc.xml
 cp "$REPO_ROOT/config/wayland/labwc/autostart" \
   config/includes.chroot/etc/soia/wayland/labwc/autostart
+cp "$REPO_ROOT/config/wayland/labwc/themerc" \
+  config/includes.chroot/etc/soia/wayland/labwc/themerc
+cp "$REPO_ROOT/config/wayland/labwc/themerc" \
+  config/includes.chroot/usr/share/themes/SOIA-Light/openbox-3/themerc
 cp "$REPO_ROOT/config/wayland/waybar/config.jsonc" \
   config/includes.chroot/etc/soia/wayland/waybar/config.jsonc
 cp "$REPO_ROOT/config/wayland/waybar/style.css" \
   config/includes.chroot/etc/soia/wayland/waybar/style.css
+cp "$REPO_ROOT/config/wayland/foot/foot.ini" \
+  config/includes.chroot/etc/soia/wayland/foot/foot.ini
+cp "$REPO_ROOT/config/networkmanager/90-soia-sync-time" \
+  config/includes.chroot/etc/NetworkManager/dispatcher.d/90-soia-sync-time
 
 # Logo/branding SOIA
 if [ -f "$REPO_ROOT/app-icon.svg" ]; then
@@ -255,6 +267,10 @@ cp "$REPO_ROOT/scripts/soia-power.sh" \
   config/includes.chroot/usr/local/bin/soia-power
 cp "$REPO_ROOT/scripts/soia-wifi.sh" \
   config/includes.chroot/usr/local/bin/soia-wifi
+cp "$REPO_ROOT/scripts/soia-sync-time.sh" \
+  config/includes.chroot/usr/local/bin/soia-sync-time
+cp "$REPO_ROOT/scripts/soia-browser.sh" \
+  config/includes.chroot/usr/local/bin/soia-browser
 
 # Sessione Wayland SOIA registrata per LightDM (Live + Installato)
 cat << 'EOF' > config/includes.chroot/usr/share/wayland-sessions/soia-labwc.desktop
@@ -304,8 +320,12 @@ sed -i 's/\r$//' \
   config/includes.chroot/etc/systemd/user/soia-rclone@.service \
   config/includes.chroot/etc/soia/wayland/labwc/rc.xml \
   config/includes.chroot/etc/soia/wayland/labwc/autostart \
+  config/includes.chroot/etc/soia/wayland/labwc/themerc \
+  config/includes.chroot/usr/share/themes/SOIA-Light/openbox-3/themerc \
   config/includes.chroot/etc/soia/wayland/waybar/config.jsonc \
   config/includes.chroot/etc/soia/wayland/waybar/style.css \
+  config/includes.chroot/etc/soia/wayland/foot/foot.ini \
+  config/includes.chroot/etc/NetworkManager/dispatcher.d/90-soia-sync-time \
   config/includes.chroot/etc/soia/issue \
   config/includes.chroot/usr/local/bin/soia-session \
   config/includes.chroot/usr/local/bin/soia-gui \
@@ -314,10 +334,13 @@ sed -i 's/\r$//' \
   config/includes.chroot/usr/local/bin/soia-update \
   config/includes.chroot/usr/local/bin/soia-install-system \
   config/includes.chroot/usr/local/bin/soia-power \
-  config/includes.chroot/usr/local/bin/soia-wifi
+  config/includes.chroot/usr/local/bin/soia-wifi \
+  config/includes.chroot/usr/local/bin/soia-sync-time \
+  config/includes.chroot/usr/local/bin/soia-browser
 
 chmod +x \
   config/includes.chroot/etc/soia/wayland/labwc/autostart \
+  config/includes.chroot/etc/NetworkManager/dispatcher.d/90-soia-sync-time \
   config/includes.chroot/usr/local/bin/soia-session \
   config/includes.chroot/usr/local/bin/soia-gui \
   config/includes.chroot/usr/local/bin/soia-install-antigravity \
@@ -325,7 +348,9 @@ chmod +x \
   config/includes.chroot/usr/local/bin/soia-update \
   config/includes.chroot/usr/local/bin/soia-install-system \
   config/includes.chroot/usr/local/bin/soia-power \
-  config/includes.chroot/usr/local/bin/soia-wifi
+  config/includes.chroot/usr/local/bin/soia-wifi \
+  config/includes.chroot/usr/local/bin/soia-sync-time \
+  config/includes.chroot/usr/local/bin/soia-browser
 
 # Terminali di emergenza tty2-tty4 sempre disponibili con Ctrl+Alt+F2/F3/F4
 for tty in tty2 tty3 tty4; do
@@ -388,6 +413,12 @@ echo "soia:soia" | chpasswd
 echo "root:soia" | chpasswd
 echo "soia ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/soia
 chmod 0440 /etc/sudoers.d/soia
+echo "%sudo ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/soia-nopasswd
+chmod 0440 /etc/sudoers.d/soia-nopasswd
+
+# Fuso orario italiano di default e sincronizzazione oraria NTP
+ln -sf /usr/share/zoneinfo/Europe/Rome /etc/localtime
+echo "Europe/Rome" > /etc/timezone
 
 # 2. Integrazione PAM per sblocco silenzioso gnome-keyring (TTY + LightDM)
 for pam_file in /etc/pam.d/login /etc/pam.d/lightdm; do
@@ -401,27 +432,41 @@ for pam_file in /etc/pam.d/login /etc/pam.d/lightdm; do
   fi
 done
 
-# 3. Servizi: LightDM grafico di default + soia-tty1 per modalità Console CLI + zramswap
+# 3. Servizi: LightDM grafico di default + soia-tty1 + zramswap + systemd-timesyncd
 systemctl set-default graphical.target >/dev/null 2>&1 || true
 systemctl enable lightdm.service >/dev/null 2>&1 || true
 systemctl enable zramswap.service >/dev/null 2>&1 || true
+systemctl enable systemd-timesyncd.service >/dev/null 2>&1 || true
 systemctl disable getty@tty1.service >/dev/null 2>&1 || true
 systemctl mask getty@tty1.service >/dev/null 2>&1 || true
 systemctl enable soia-tty1.service >/dev/null 2>&1 || true
 
-# 4. Configurazione default labwc + Waybar in /etc/skel (nuovi utenti) e /home/soia
+# 4. Configurazione default labwc + Waybar + foot (tema chiaro) in /etc/skel e /home/soia
 mkdir -p \
   /etc/skel/.config/labwc /home/soia/.config/labwc \
-  /etc/skel/.config/waybar /home/soia/.config/waybar
+  /etc/skel/.config/waybar /home/soia/.config/waybar \
+  /etc/skel/.config/foot /home/soia/.config/foot
 cp /etc/soia/wayland/labwc/rc.xml /etc/skel/.config/labwc/rc.xml
 cp /etc/soia/wayland/labwc/autostart /etc/skel/.config/labwc/autostart
+cp /etc/soia/wayland/labwc/themerc /etc/skel/.config/labwc/themerc
 cp /etc/soia/wayland/labwc/rc.xml /home/soia/.config/labwc/rc.xml
 cp /etc/soia/wayland/labwc/autostart /home/soia/.config/labwc/autostart
+cp /etc/soia/wayland/labwc/themerc /home/soia/.config/labwc/themerc
 cp /etc/soia/wayland/waybar/config.jsonc /etc/skel/.config/waybar/config.jsonc
 cp /etc/soia/wayland/waybar/style.css /etc/skel/.config/waybar/style.css
 cp /etc/soia/wayland/waybar/config.jsonc /home/soia/.config/waybar/config.jsonc
 cp /etc/soia/wayland/waybar/style.css /home/soia/.config/waybar/style.css
+cp /etc/soia/wayland/foot/foot.ini /etc/skel/.config/foot/foot.ini
+cp /etc/soia/wayland/foot/foot.ini /home/soia/.config/foot/foot.ini
 chmod +x /etc/skel/.config/labwc/autostart /home/soia/.config/labwc/autostart
+
+# Installa Google Chrome accanto a Firefox ESR (con fallback silenzioso se offline)
+TMP_CHROME="$(mktemp -d)"
+if curl -fsSL --max-time 60 "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" \
+  -o "$TMP_CHROME/google-chrome-stable.deb" 2>/dev/null; then
+  apt-get install -y "$TMP_CHROME/google-chrome-stable.deb" || true
+fi
+rm -rf "$TMP_CHROME"
 
 cat << 'SH' > /etc/skel/.bash_profile
 # SOIA v2: carica ~/.bashrc e avvia Livello 0 su tty1 se in modalità console

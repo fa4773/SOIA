@@ -1,0 +1,15 @@
+#!/bin/sh
+# ==============================================================================
+# SOIA v2 - NetworkManager dispatcher: sincronizza l'ora appena si va online
+# ==============================================================================
+IFACE="$1"
+STATUS="$2"
+
+case "$STATUS" in
+  up|connectivity-change)
+    if [ -x /usr/local/bin/soia-sync-time ]; then
+      /usr/local/bin/soia-sync-time >/tmp/soia-sync-time.log 2>&1 &
+    fi
+    ;;
+esac
+exit 0

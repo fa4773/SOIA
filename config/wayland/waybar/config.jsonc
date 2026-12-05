@@ -1,7 +1,7 @@
 {
   "layer": "top",
-  "position": "top",
-  "height": 34,
+  "position": "bottom",
+  "height": 38,
   "spacing": 6,
   "modules-left": [
     "custom/antigravity",
@@ -26,8 +26,8 @@
   },
   "custom/browser": {
     "format": "Browser",
-    "tooltip-format": "Apri Firefox ESR (Super+B)",
-    "on-click": "firefox-esr &"
+    "tooltip-format": "Apri Browser (Google Chrome / Firefox - Super+B)",
+    "on-click": "soia-browser &"
   },
   "custom/terminal": {
     "format": "Terminale",
@@ -68,6 +68,6 @@
   "custom/power": {
     "format": "Spegni",
     "tooltip-format": "Spegni, riavvia o passa alla console CLI",
-    "on-click": "foot -e soia-power &"
+    "on-click": "soia-power &"
   }
 }

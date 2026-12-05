@@ -28,10 +28,10 @@
     <raiseOnFocus>no</raiseOnFocus>
   </focus>
 
-  <!-- Tema minimale scuro e font di sistema leggibile -->
+  <!-- Tema minimale chiaro (Minimalista Bianco & Indaco) e font di sistema leggibile -->
   <theme>
-    <name>Night</name>
-    <cornerRadius>4</cornerRadius>
+    <name>SOIA-Light</name>
+    <cornerRadius>6</cornerRadius>
     <font place="ActiveWindow">
       <name>DejaVu Sans</name>
       <size>10</size>
@@ -69,7 +69,7 @@
       <action name="Execute" command="/bin/sh -c 'if command -v antigravity-desktop &gt;/dev/null 2&gt;&amp;1; then exec antigravity-desktop; else exec foot -e sh -c &quot;echo Antigravity Desktop non installato: esegui soia-install-antigravity; read -r _&quot;; fi'" />
     </keybind>
     <keybind key="W-b">
-      <action name="Execute" command="/bin/sh -c 'if command -v firefox-esr &gt;/dev/null 2&gt;&amp;1; then exec firefox-esr; elif command -v firefox &gt;/dev/null 2&gt;&amp;1; then exec firefox; fi'" />
+      <action name="Execute" command="/bin/sh -c 'if command -v soia-browser &gt;/dev/null 2&gt;&amp;1; then exec soia-browser; elif command -v google-chrome-stable &gt;/dev/null 2&gt;&amp;1; then exec google-chrome-stable; elif command -v firefox-esr &gt;/dev/null 2&gt;&amp;1; then exec firefox-esr; fi'" />
     </keybind>
     <keybind key="W-f">
       <action name="ToggleMaximize" />

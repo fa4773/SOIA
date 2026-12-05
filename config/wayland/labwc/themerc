@@ -1,0 +1,36 @@
+# ==============================================================================
+# SOIA v2 - Tema labwc Chiaro (Minimalista Bianco & Indaco)
+# ==============================================================================
+border.width: 1
+padding.width: 4
+padding.height: 4
+
+# Finestra attiva
+window.active.title.bg.color: #ffffff
+window.active.label.text.color: #0f172a
+window.active.border.color: #cbd5e1
+window.active.button.unpressed.image.color: #334155
+window.active.button.hover.bg.color: #f1f5f9
+window.active.button.close.hover.bg.color: #dc2626
+window.active.button.close.hover.image.color: #ffffff
+
+# Finestra inattiva
+window.inactive.title.bg.color: #f8fafc
+window.inactive.label.text.color: #64748b
+window.inactive.border.color: #e2e8f0
+window.inactive.button.unpressed.image.color: #94a3b8
+
+# Menu contestuale
+menu.items.bg.color: #ffffff
+menu.items.text.color: #0f172a
+menu.items.active.bg.color: #4f46e5
+menu.items.active.text.color: #ffffff
+menu.separator.color: #e2e8f0
+menu.border.width: 1
+menu.border.color: #cbd5e1
+
+# OSD (Alt+Tab)
+osd.bg.color: #ffffff
+osd.border.color: #4f46e5
+osd.border.width: 2
+osd.label.text.color: #0f172a

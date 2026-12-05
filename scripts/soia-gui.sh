@@ -76,6 +76,16 @@ if [ ! -f "$LABWC_USER_DIR/autostart" ] && [ -f "$LABWC_SYS_DIR/autostart" ]; th
   cp "$LABWC_SYS_DIR/autostart" "$LABWC_USER_DIR/autostart"
   chmod +x "$LABWC_USER_DIR/autostart"
 fi
+if [ ! -f "$LABWC_USER_DIR/themerc" ] && [ -f "$LABWC_SYS_DIR/themerc" ]; then
+  cp "$LABWC_SYS_DIR/themerc" "$LABWC_USER_DIR/themerc"
+fi
+
+FOOT_USER_DIR="$HOME/.config/foot"
+FOOT_SYS_DIR="/etc/soia/wayland/foot"
+mkdir -p "$FOOT_USER_DIR"
+if [ ! -f "$FOOT_USER_DIR/foot.ini" ] && [ -f "$FOOT_SYS_DIR/foot.ini" ]; then
+  cp "$FOOT_SYS_DIR/foot.ini" "$FOOT_USER_DIR/foot.ini"
+fi
 
 WAYBAR_USER_DIR="$HOME/.config/waybar"
 WAYBAR_SYS_DIR="/etc/soia/wayland/waybar"
@@ -95,6 +105,7 @@ export MOZ_ENABLE_WAYLAND=1
 export GDK_BACKEND=wayland
 export QT_QPA_PLATFORM=wayland
 export ELECTRON_OZONE_PLATFORM_HINT=auto
+export GTK_THEME=Adwaita:light
 
 # Abilita fallback software automatico se il kernel è avviato con nomodeset
 if [ "$FORCE_SOFTWARE" = true ] || grep -q "nomodeset" /proc/cmdline 2>/dev/null; then

@@ -17,9 +17,11 @@ SOIA v2 è progettato per essere utilizzabile subito anche da utenti non esperti
 | **Live con Persistenza USB** | Voce 2 GRUB (*Persistenza USB*) | Salva dati, reti e credenziali direttamente sulla chiavetta USB. |
 | **Modalità Esperto (Livello 0 CLI)** | GRUB → *Opzioni Avanzate* → *Console Pura* | Console testuale minimale su `tty1` (~250 MB RAM) con `soia-session` e `agy`. |
 
-### Barra Superiore (`Waybar`) e Ottimizzazioni Prestazioni
-- **Pulsanti cliccabili**: `Antigravity`, `Browser` (avviato solo su richiesta per risparmiare RAM), `Terminale`, `Installa SOIA` (visibile solo in Live), `Wi-Fi`, `RAM`, `Aggiorna` (`soia-update`) e `Spegni` (`soia-power`).
-- **Prestazioni su mini-PC / USB**: compressione SquashFS **`zstd`**, swap compressa in RAM (**`zram-tools`** al 50%), accelerazione Mesa VA/Vulkan e nessun avvio automatico simultaneo di Firefox ESR.
+### Barra Inferiore (`Waybar`), Tema Chiaro e Ottimizzazioni Prestazioni
+- **Stile Minimalista Bianco & Indaco (Light Mode)**: barra posizionata in basso su sfondo bianco con pulsanti grigio perla, **Antigravity** indaco (`#4f46e5`) e **Spegni** rosso acceso (`#dc2626`), coordinati con tema chiaro di `labwc`, `foot` e app GTK.
+- **Pulsanti cliccabili**: `Antigravity`, `Browser` (Google Chrome predefinito con fallback Firefox ESR, avviato solo su richiesta per risparmiare RAM), `Terminale`, `Installa SOIA` (visibile solo in Live), `Wi-Fi`, `RAM`, `Aggiorna` (`soia-update`) e `Spegni` (`soia-power`, dialogo grafico senza password).
+- **Data automatica & Zero password continue**: sincronizzazione automatica dell'orario (`soia-sync-time` + `systemd-timesyncd` + hook NetworkManager) appena il sistema va online e `sudo` senza password per l'utente amministratore.
+- **Prestazioni su mini-PC / USB**: compressione SquashFS **`zstd`**, swap compressa in RAM (**`zram-tools`** al 50%), accelerazione Mesa VA/Vulkan e nessun avvio automatico simultaneo del browser.
 
 ### Scorciatoie Tastiera in Livello 2 (`labwc`)
 
@@ -27,7 +29,7 @@ SOIA v2 è progettato per essere utilizzabile subito anche da utenti non esperti
 | :--- | :--- |
 | `Super + Invio` | Apre il terminale Wayland (`foot`) |
 | `Super + A` | Apre **Antigravity Desktop** (con `gnome-libsecret`) |
-| `Super + B` | Apre **Firefox ESR** (browser web isolato) |
+| `Super + B` | Apre il **Browser** (Google Chrome con fallback Firefox ESR) |
 | `Super + F` | Massimizza / Ripristina la finestra attiva |
 | `Super + Q` / `Alt + F4` | Chiude la finestra attiva |
 | `Alt + Tab` | Cambia finestra |

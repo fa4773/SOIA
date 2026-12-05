@@ -6,8 +6,8 @@
 #   1. Variabili Wayland, tastiera italiana (XKB_DEFAULT_LAYOUT=it) e DBus
 #   2. Portachiavi di sistema (gnome-keyring / libsecret)
 #   3. Stack audio PipeWire + WirePlumber
-#   4. Barra superiore Waybar (Antigravity, Browser, Wi-Fi, Installa SOIA, Spegni)
-#   5. Antigravity Desktop (Firefox si apre su richiesta dalla barra per velocità)
+#   4. Barra inferiore Waybar (Antigravity, Browser, Wi-Fi, Installa SOIA, Spegni)
+#   5. Sincronizzazione automatica data/ora + Antigravity Desktop (tema chiaro)
 # ==============================================================================
 
 # 1. Variabili d'ambiente Wayland, tastiera IT e toolkit grafici
@@ -19,11 +19,18 @@ export MOZ_ENABLE_WAYLAND=1
 export GDK_BACKEND=wayland
 export QT_QPA_PLATFORM=wayland
 export ELECTRON_OZONE_PLATFORM_HINT=auto
+export GTK_THEME=Adwaita:light
+
+# Imposta preferenza tema chiaro (Light Mode) per GTK / app desktop / browser
+if command -v gsettings >/dev/null 2>&1; then
+  gsettings set org.gnome.desktop.interface color-scheme 'prefer-light' >/dev/null 2>&1 || true
+  gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita' >/dev/null 2>&1 || true
+fi
 
 # Propaga l'ambiente Wayland ai servizi utente systemd/DBus
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
   dbus-update-activation-environment --systemd \
-    WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MOZ_ENABLE_WAYLAND XKB_DEFAULT_LAYOUT \
+    WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MOZ_ENABLE_WAYLAND XKB_DEFAULT_LAYOUT GTK_THEME \
     >/dev/null 2>&1 || true
 fi
 
@@ -43,7 +50,7 @@ if command -v wireplumber >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x wireplumbe
   wireplumber >/dev/null 2>&1 &
 fi
 
-# 4. Barra superiore Waybar + applet di rete nella system tray
+# 4. Barra inferiore Waybar + applet di rete nella system tray
 if command -v waybar >/dev/null 2>&1; then
   if [ -f "$HOME/.config/waybar/config.jsonc" ]; then
     waybar -c "$HOME/.config/waybar/config.jsonc" -s "$HOME/.config/waybar/style.css" >/tmp/soia-waybar.log 2>&1 &
@@ -57,6 +64,11 @@ fi
 # Applet NetworkManager nella tray (mostra reti Wi-Fi al click)
 if command -v nm-applet >/dev/null 2>&1 && ! pgrep -u "$(id -u)" -x nm-applet >/dev/null 2>&1; then
   nm-applet --indicator >/tmp/soia-nm-applet.log 2>&1 &
+fi
+
+# Sincronizza automaticamente data e ora in background all'avvio se online
+if command -v soia-sync-time >/dev/null 2>&1; then
+  ( sleep 3; soia-sync-time >/tmp/soia-sync-time.log 2>&1 ) &
 fi
 
 # Se all'avvio il sistema è offline e ha una scheda Wi-Fi, propone subito le reti rilevate
