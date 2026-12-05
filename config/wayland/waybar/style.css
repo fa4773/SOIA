@@ -19,6 +19,7 @@ window#waybar {
 #custom-install,
 #custom-update,
 #custom-power,
+#custom-volume,
 #tray,
 #network,
 #memory,
@@ -34,6 +35,7 @@ window#waybar {
 #custom-browser:hover,
 #custom-terminal:hover,
 #custom-update:hover,
+#custom-volume:hover,
 #network:hover {
   background-color: #e2e8f0;
   border-color: #cbd5e1;

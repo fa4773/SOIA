@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" fill="none">
+  <rect width="960" height="340" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Layer 1: Human Intent -->
+  <rect x="40" y="28" width="880" height="62" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
+  <text x="480" y="54" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="700" fill="#1E1B4B">Human Intent (Natural Language + Optional Direct Controls)</text>
+  <text x="480" y="75" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" fill="#475569">"Raise the volume"  •  "Connect to Wi-Fi"  •  "Install app &amp; open file"  •  "Update system"</text>
+
+  <!-- Arrow 1 -->
+  <path d="M480 90 L480 118" stroke="#6366F1" stroke-width="2.5"/>
+  <polygon points="474,114 486,114 480,124" fill="#6366F1"/>
+
+  <!-- Layer 2: Agent Harness -->
+  <rect x="40" y="124" width="880" height="68" rx="12" fill="#4F46E5"/>
+  <text x="480" y="153" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">Google Antigravity — Native OS Agent Harness</text>
+  <text x="480" y="176" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" fill="#E0E7FF">Antigravity Desktop (Wayland GUI)  •  Antigravity CLI (`agy` on tty1)  •  Silent PAM gnome-keyring</text>
+
+  <!-- Arrows 2 -->
+  <path d="M210 192 L210 220" stroke="#6366F1" stroke-width="2"/>
+  <polygon points="205,216 215,216 210,225" fill="#6366F1"/>
+  <path d="M480 192 L480 220" stroke="#6366F1" stroke-width="2"/>
+  <polygon points="475,216 485,216 480,225" fill="#6366F1"/>
+  <path d="M750 192 L750 220" stroke="#6366F1" stroke-width="2"/>
+  <polygon points="745,216 755,216 750,225" fill="#6366F1"/>
+
+  <!-- Layer 3: Two-Stage Debian Foundation -->
+  <rect x="40" y="226" width="280" height="86" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="180" y="253" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Level 2 — Minimal GUI</text>
+  <text x="180" y="275" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#475569">Wayland `labwc` + Light Mode `Waybar`</text>
+  <text x="180" y="294" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#475569">Isolated Chrome / Firefox + `foot`</text>
+
+  <rect x="340" y="226" width="280" height="86" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="480" y="253" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Level 0 — Pure CLI</text>
+  <text x="480" y="275" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#475569">Direct `tty1` console (~250 MB RAM)</text>
+  <text x="480" y="294" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#475569">`soia-session` + `agy` agent loop</text>
+
+  <rect x="640" y="226" width="280" height="86" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="780" y="253" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Debian Trixie Core</text>
+  <text x="780" y="275" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#475569">PipeWire, Mesa VA/Vulkan, zram, zstd</text>
+  <text x="780" y="294" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" fill="#475569">Calamares Dual-Boot + LUKS2 / rclone</text>
+</svg>

@@ -164,7 +164,7 @@ fi
 
 sudo apt-get update
 MISSING_PKGS=""
-for pkg in zenity systemd-timesyncd swaybg; do
+for pkg in zenity systemd-timesyncd swaybg grim; do
   if ! dpkg -s "$pkg" >/dev/null 2>&1; then
     MISSING_PKGS="$MISSING_PKGS $pkg"
   fi

@@ -145,6 +145,7 @@ zenity
 network-manager
 network-manager-gnome
 wl-clipboard
+grim
 x11-xserver-utils
 libgl1-mesa-dri
 libegl1
@@ -275,6 +276,8 @@ cp "$REPO_ROOT/scripts/soia-sync-time.sh" \
   config/includes.chroot/usr/local/bin/soia-sync-time
 cp "$REPO_ROOT/scripts/soia-browser.sh" \
   config/includes.chroot/usr/local/bin/soia-browser
+cp "$REPO_ROOT/scripts/soia-volume.sh" \
+  config/includes.chroot/usr/local/bin/soia-volume
 
 # Sessione Wayland SOIA registrata per LightDM (Live + Installato)
 cat << 'EOF' > config/includes.chroot/usr/share/wayland-sessions/soia-labwc.desktop
@@ -340,7 +343,8 @@ sed -i 's/\r$//' \
   config/includes.chroot/usr/local/bin/soia-power \
   config/includes.chroot/usr/local/bin/soia-wifi \
   config/includes.chroot/usr/local/bin/soia-sync-time \
-  config/includes.chroot/usr/local/bin/soia-browser
+  config/includes.chroot/usr/local/bin/soia-browser \
+  config/includes.chroot/usr/local/bin/soia-volume
 
 chmod +x \
   config/includes.chroot/etc/soia/wayland/labwc/autostart \
@@ -354,7 +358,8 @@ chmod +x \
   config/includes.chroot/usr/local/bin/soia-power \
   config/includes.chroot/usr/local/bin/soia-wifi \
   config/includes.chroot/usr/local/bin/soia-sync-time \
-  config/includes.chroot/usr/local/bin/soia-browser
+  config/includes.chroot/usr/local/bin/soia-browser \
+  config/includes.chroot/usr/local/bin/soia-volume
 
 # Terminali di emergenza tty2-tty4 sempre disponibili con Ctrl+Alt+F2/F3/F4
 for tty in tty2 tty3 tty4; do

@@ -14,6 +14,7 @@
   ],
   "modules-right": [
     "tray",
+    "custom/volume",
     "network",
     "memory",
     "custom/update",
@@ -48,6 +49,16 @@
   "tray": {
     "icon-size": 16,
     "spacing": 6
+  },
+  "custom/volume": {
+    "exec": "soia-volume --status",
+    "interval": 2,
+    "signal": 8,
+    "tooltip-format": "Click: slider volume | Rotellina: +/-5% | Click destro: Muto",
+    "on-click": "soia-volume &",
+    "on-click-right": "soia-volume --mute",
+    "on-scroll-up": "soia-volume --up",
+    "on-scroll-down": "soia-volume --down"
   },
   "network": {
     "format-wifi": "Wi-Fi: {essid}",

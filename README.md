@@ -1,117 +1,208 @@
-# SOIA v2 — Sistema Operativo Intelligenza Artificiale (Debian + Antigravity Harness)
+<p align="center">
+  <a href="https://github.com/fa4773/SOIA">
+    <picture>
+      <source srcset=".github/assets/logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <source srcset=".github/assets/logo-light.svg" media="(prefers-color-scheme: light)">
+      <img src=".github/assets/logo-light.svg" alt="SOIA — Agent-First Operating System" width="360">
+    </picture>
+  </a>
+</p>
 
-> **Distribuzione Linux Debian minimale progettata attorno a Google Antigravity come harness agentico nativo — zero UI intermedie proprietarie.**
+<p align="center">
+  <strong>The open-source Linux OS operated by an AI agent.</strong><br>
+  Built on Debian Trixie around <strong>Google Antigravity</strong> — where natural language is your primary interface.
+</p>
 
-SOIA v2 evolve l'architettura originale (archiviata sul branch `legacy-tauri` e sul tag `v0.1-tauri`) sostituendo qualsiasi shell Electron/Tauri intermedia con una **architettura a due stadi** leggera, modulare e interamente basata su componenti standard Debian.
+<p align="center">
+  <a href="https://github.com/fa4773/SOIA/actions/workflows/build-iso.yml"><img alt="ISO Build" src="https://img.shields.io/github/actions/workflow/status/fa4773/SOIA/build-iso.yml?style=flat-square&label=ISO%20build" /></a>
+  <img alt="Base" src="https://img.shields.io/badge/base-Debian%20Trixie-A81D33?style=flat-square" />
+  <img alt="Desktop" src="https://img.shields.io/badge/desktop-Wayland%20labwc-4F46E5?style=flat-square" />
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/fa4773/SOIA?style=flat-square" /></a>
+</p>
+
+<p align="center">
+  <a href="#what-is-soia">Vision</a> •
+  <a href="#what-it-feels-like">In Action</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#roadmap">Roadmap</a>
+</p>
+
+<br>
+
+<!-- Replace with your real SOIA desktop screenshot (e.g. docs/screenshots/hero.png) once captured -->
+<p align="center">
+  <img src=".github/assets/hero-preview.svg" alt="SOIA v2 Desktop Preview — Google Antigravity alongside Google Chrome on a minimalist Light Mode Wayland desktop" width="100%">
+</p>
+
+<p align="center">
+  <sub><em>SOIA v2 Light Mode desktop: minimal Wayland (<code>labwc</code> + <code>Waybar</code>) with Google Antigravity as the native system agent.</em></sub>
+</p>
 
 ---
 
-## Esperienza d'Uso Semplificata (Prova Live + Installazione Dual Boot)
+## What is SOIA?
 
-SOIA v2 è progettato per essere utilizzabile subito anche da utenti non esperti, mantenendo la modalità console CLI per utenti avanzati:
+**SOIA** (*Sistema Operativo Intelligenza Artificiale*) is an open-source Linux distribution designed from the ground up around a single idea:
 
-| Modalità | Come si avvia | Cosa offre |
-| :--- | :--- | :--- |
-| **Prova Live (Default)** | Voce 1 GRUB (*Avvia SOIA*) | Autologin diretto in ambiente grafico leggero (`labwc` + barra `Waybar`), tastiera italiana, Wi-Fi cliccabile e **Antigravity già pronto** senza toccare il disco. |
-| **Installazione su Disco (Dual Boot / Wipe)** | Pulsante **Installa SOIA** sulla barra in Live | Installer grafico **Calamares** con `os-prober`: permette di affiancare SOIA a Windows/Linux (Dual Boot) o sostituire il sistema esistente scegliendo utente, password e cifratura. |
-| **Live con Persistenza USB** | Voce 2 GRUB (*Persistenza USB*) | Salva dati, reti e credenziali direttamente sulla chiavetta USB. |
-| **Modalità Esperto (Livello 0 CLI)** | GRUB → *Opzioni Avanzate* → *Console Pura* | Console testuale minimale su `tty1` (~250 MB RAM) con `soia-session` e `agy`. |
+> **Your operating system should be operated by an AI agent — not buried under menus, settings panels, and layers of UI chrome.**
 
-### Barra Inferiore (`Waybar`), Tema Chiaro e Ottimizzazioni Prestazioni
-- **Stile Minimalista Bianco & Indaco (Light Mode)**: barra posizionata in basso su sfondo bianco con pulsanti grigio perla, **Antigravity** indaco (`#4f46e5`) e **Spegni** rosso acceso (`#dc2626`), coordinati con tema chiaro di `labwc`, `foot` e app GTK.
-- **Pulsanti cliccabili**: `Antigravity`, `Browser` (Google Chrome predefinito con fallback Firefox ESR, avviato solo su richiesta per risparmiare RAM), `Terminale`, `Installa SOIA` (visibile solo in Live), `Wi-Fi`, `RAM`, `Aggiorna` (`soia-update`) e `Spegni` (`soia-power`, dialogo grafico senza password).
-- **Data automatica & Zero password continue**: sincronizzazione automatica dell'orario (`soia-sync-time` + `systemd-timesyncd` + hook NetworkManager) appena il sistema va online e `sudo` senza password per l'utente amministratore.
-- **Prestazioni su mini-PC / USB**: compressione SquashFS **`zstd`**, swap compressa in RAM (**`zram-tools`** al 50%), accelerazione Mesa VA/Vulkan e nessun avvio automatico simultaneo del browser.
+Instead of bolting a chat sidebar onto a bloated desktop, or wrapping Linux inside a heavy Electron/Tauri shell, **SOIA v2** strips the operating system down to pure **Debian Trixie** + **Wayland (`labwc`)** and puts **Google Antigravity** at the center as the native agent harness.
 
-### Scorciatoie Tastiera in Livello 2 (`labwc`)
+You talk to your computer in plain language. Antigravity executes commands, manages packages, configures hardware, organizes files, and runs workflows directly on the OS — while a crisp, distraction-free Light Mode desktop stays out of your way.
 
-| Scorciatoia | Azione |
+### The Pragmatic Balance
+We believe natural language should handle 90% of computing tasks — from installing software to troubleshooting drivers and automating workflows. At the same time, we are honest about ergonomics: some micro-actions (like sliding the volume bar while watching a movie) are faster with a single click. SOIA evolves by keeping the agent in charge of the complex work while polishing instant physical controls where they make life genuinely faster.
+
+---
+
+## What It Feels Like
+
+Imagine booting a lightweight mini-PC or USB drive, opening a movie on YouTube in Chrome, and managing everything around it just by asking:
+
+| What you say to Antigravity | What SOIA does for you |
 | :--- | :--- |
-| `Super + Invio` | Apre il terminale Wayland (`foot`) |
-| `Super + A` | Apre **Antigravity Desktop** (con `gnome-libsecret`) |
-| `Super + B` | Apre il **Browser** (Google Chrome con fallback Firefox ESR) |
-| `Super + F` | Massimizza / Ripristina la finestra attiva |
-| `Super + Q` / `Alt + F4` | Chiude la finestra attiva |
-| `Alt + Tab` | Cambia finestra |
-| `Super + Shift + E` | Esce dal Livello 2 e torna al Livello 0 (CLI) |
+| *"Turn up the system volume to 75%"* | Adjusts PipeWire audio (`wpctl`) without leaving your movie |
+| *"Connect to my Wi-Fi and sync the system clock"* | Configures NetworkManager and triggers time sync automatically |
+| *"Install VLC and play the video in my Downloads folder"* | Installs via APT and launches the media player |
+| *"Update SOIA and Antigravity, then clean unused packages"* | Runs `soia-update` and keeps disk & RAM lean |
+| *"Back up my configuration to my private Git repository"* | Syncs dotfiles and package lists declaratively |
 
 ---
 
-## Gestione Identità, Portachiavi e Sblocco Silenzioso PAM
+## Key Highlights
 
-Per preservare le sessioni Google e le credenziali tra un riavvio e l'altro senza continue richieste di password:
-
-1. **Portachiavi di Sistema:** la ISO integra `gnome-keyring`, `libpam-gnome-keyring` e `libsecret-1-0`. Antigravity Desktop viene avviato tramite il wrapper `~/.local/bin/antigravity-desktop` con `--password-store=gnome-libsecret`.
-2. **Login Unico con Sblocco Silenzioso PAM:** [config/pam/login-keyring](config/pam/login-keyring) configura `pam_gnome_keyring.so` in `/etc/pam.d/login`, mentre [config/systemd/soia-tty1.service](config/systemd/soia-tty1.service) gestisce il login iniziale su `tty1`. L'unica password inserita al boot sblocca silenziosamente sia la sessione Linux sia il portachiavi per CLI e GUI (credenziali live predefinite: utente `soia`, password `soia`).
-3. **Isolamento di Sicurezza del Browser:** Firefox ESR viene avviato al Livello 2 come processo separato rispetto ad Antigravity Desktop, mantenendo isolate le sessioni sensibili (banche, account personali) salvo esplicita autorizzazione tramite estensione/MCP.
-
----
-
-## Strategia di Persistenza Multi-Scelta (`soia-setup-persistence`)
-
-Al primo avvio (o in qualsiasi momento eseguendo `soia-setup-persistence`), lo script interattivo [scripts/soia-setup-persistence.sh](scripts/soia-setup-persistence.sh) permette di scegliere tra **3 modalità**:
-
-1. **Profilo 1 — Locale (Disco Interno o SSD Esterno NVMe USB-C)**
-   - Installa Debian su partizione dedicata GPT (`EFI` + `SOIA_ROOT` + `SOIA_HOME`) con `/home` standard `ext4` oppure cifrata con **LUKS2** (`cryptsetup`), generando `/etc/fstab`, `/etc/crypttab` e installando GRUB UEFI.
-2. **Profilo 2 — Portatile (Live ISO + Partizione Persistente Cifrata)**
-   - Sistema live immutabile su chiavetta USB affiancato da una partizione `persistence` (opzionalmente cifrata LUKS2) con `persistence.conf` selettivo (`/home`, reti `NetworkManager`, `/etc/ssh`) oppure `/ union`.
-3. **Profilo 3 — Cloud-First / Stateless (RAM + Sync Online)**
-   - Avvio pulito in memoria (`toram`) con montaggio automatico di Google Drive in `~/Cloud/<remote>` tramite il servizio utente [config/systemd/soia-rclone@.service](config/systemd/soia-rclone@.service) e ripristino dichiarativo di configurazioni/pacchetti da un repository **Git** privato (`soia-cloud-sync`).
+- **Agent-First, Zero Bloat** — No proprietary Electron/Tauri wrapper (archived in `legacy-tauri`). Pure Debian Trixie + Wayland `labwc` (~250 MB RAM in CLI mode).
+- **Crisp Light Mode UI** — Minimal White & Indigo (`#4F46E5`) bottom bar (`Waybar`) with one-click access to **Antigravity**, **Browser** (Chrome with Firefox ESR fallback, launched on demand to save RAM), **Terminal**, **Wi-Fi**, **RAM**, **Update**, and **Power**.
+- **Try Live or Dual-Boot Safely** — Boot straight into the desktop from USB without touching your drive, run with USB persistence, or install alongside Windows/Linux using the **Calamares** graphical installer (`os-prober` included).
+- **Zero-Friction Identity & Security** — Silent PAM `gnome-keyring` unlock on boot so Google sessions and credentials persist cleanly across reboots. The browser runs as an isolated process to protect sensitive accounts.
+- **Tuned for Mini-PCs & USB Drives** — `zstd` SquashFS compression, 50% `zram` compressed RAM swap, Mesa VA/Vulkan hardware acceleration, automatic clock sync on network connect, and passwordless admin ergonomics.
 
 ---
 
-## Installazione Pulita First-Boot di Antigravity
+## Quick Start
 
-La ISO open-source di SOIA **non contiene binari proprietari di Antigravity**.
+### 1. Try SOIA Live (USB — No Disk Changes)
+1. Download the latest `soia-v2-latest-amd64` ISO artifact from [GitHub Actions](https://github.com/fa4773/SOIA/actions/workflows/build-iso.yml) (or build it locally below).
+2. Flash the ISO to a USB drive using [BalenaEtcher](https://etcher.balena.io/), [Rufus](https://rufus.ie/), or `dd`.
+3. Boot from USB and select **Start SOIA** in GRUB — you land directly on the Live desktop with Antigravity ready.
 
-Al primo avvio, rilevata la rete (con assistenza `nmtui` se offline), [scripts/soia-install-antigravity.sh](scripts/soia-install-antigravity.sh) (`soia-install-antigravity`):
-- Scarica e installa **Antigravity CLI (`agy`)** e **Antigravity Desktop** in spazio utente (`~/.local`) oppure tramite repository ufficiale Debian APT.
-- Genera il wrapper `~/.local/bin/antigravity-desktop` con `--password-store=gnome-libsecret --ozone-platform-hint=auto`.
-- Guida l'utente nel primo login OAuth Google.
+> [!NOTE]
+> Default Live credentials (if ever prompted in CLI mode): user `soia` / password `soia`.
 
----
+### 2. Install to Disk (Dual-Boot or Full Wipe)
+Click **Install SOIA** on the bottom bar in Live mode to launch **Calamares**. Choose Dual-Boot alongside Windows/Linux or a clean install with optional disk encryption.
 
-## Struttura della Repository
-
-```text
-SOIA/
-├── README.md                          # Documentazione architetturale SOIA v2
-├── LICENSE                            # Licenza MIT open-source
-├── app-icon.svg                       # Logo / icona SOIA
-├── config/
-│   ├── pam/
-│   │   └── login-keyring              # Configurazione PAM per sblocco silenzioso gnome-keyring
-│   ├── systemd/
-│   │   ├── soia-tty1.service          # Servizio login/console su tty1 (Livello 0)
-│   │   └── soia-rclone@.service       # Servizio utente rclone per Profilo Cloud-First
-│   └── wayland/
-│       └── labwc/
-│           ├── rc.xml                 # Configurazione minimale compositore Wayland (Livello 2)
-│           └── autostart              # Avvio automatico Antigravity Desktop + Firefox al Livello 2
-├── scripts/
-│   ├── soia-session.sh                # Entrypoint Livello 0: avvia agy su tty1 e gestisce il loop
-│   ├── soia-gui.sh                    # Passaggio dal Livello 0 al Livello 2 (Wayland labwc)
-│   ├── soia-install-antigravity.sh    # Installer first-boot per Antigravity CLI & Desktop
-│   └── soia-setup-persistence.sh      # Wizard persistenza Locale / USB / Cloud-First
-└── build/
-    ├── build-iso.sh                   # Script live-build Debian Trixie per la ISO SOIA v2
-    ├── test-codespace.sh              # Script di test rapido su QEMU + noVNC
-    └── grub/
-        └── grub.cfg                   # Menu GRUB UEFI/BIOS (Livello 0, Safe Graphics, RAM, Persistenza)
-```
-
----
-
-## Build della ISO Debian e Test su QEMU
-
-### Build locale su Debian Trixie
+### 3. Build Locally (Debian Trixie)
 ```bash
+git clone https://github.com/fa4773/SOIA.git
+cd SOIA
 sudo ./build/build-iso.sh
 ```
-L'immagine generata viene salvata in `build/soia-v2-latest-amd64.iso`, pronta per essere scritta su chiavetta USB (`dd`, Rufus o BalenaEtcher).
+The bootable hybrid ISO (UEFI + Legacy BIOS) is generated at `build/soia-v2-latest-amd64.iso`.
 
-### GitHub Actions (CI) e Test in Codespaces
-Il workflow [.github/workflows/build-iso.yml](.github/workflows/build-iso.yml) compila automaticamente la ISO all'interno di un container `debian:trixie` e pubblica l'artifact `soia-v2-latest-amd64`. Per avviarlo in emulazione QEMU + noVNC:
+> [!TIP]
+> Pass `--without-antigravity` to build a clean open-source ISO that installs Antigravity on first boot via `soia-install-antigravity`.
+
+### 4. Test in QEMU + noVNC (Codespaces / Linux)
 ```bash
 bash build/test-codespace.sh
 ```
+
+---
+
+## Architecture
+
+SOIA v2 uses a modular **two-stage architecture** built entirely on standard Debian components:
+
+<p align="center">
+  <img src=".github/assets/architecture.svg" alt="SOIA v2 Architecture Diagram" width="100%">
+</p>
+
+### Boot Modes
+
+| Mode | How to start | What you get |
+| :--- | :--- | :--- |
+| **Live Desktop (Default)** | GRUB entry 1 (*Start SOIA*) | Instant autologin into Wayland `labwc` + `Waybar`, Wi-Fi picker, and Antigravity ready without touching your disk. |
+| **Disk Install (Dual-Boot)** | **Install SOIA** button on Waybar | Graphical **Calamares** installer with `os-prober` for Windows/Linux Dual-Boot or full-disk install. |
+| **Live + USB Persistence** | GRUB entry 2 (*USB Persistence*) | Immutable live OS with persistent storage for files, Wi-Fi networks, and credentials on the USB stick. |
+| **Expert Mode (Level 0 CLI)** | GRUB → *Advanced* → *Pure Console* | Ultra-light `tty1` text console (~250 MB RAM) running `soia-session` and Antigravity CLI (`agy`). |
+
+### Flexible Persistence (`soia-setup-persistence`)
+Run `soia-setup-persistence` at any time to configure how your data lives:
+1. **Local Disk / External NVMe** — Dedicated GPT layout (`EFI` + `SOIA_ROOT` + `SOIA_HOME`) with optional **LUKS2** encryption.
+2. **Portable USB** — Live ISO paired with an optionally encrypted `persistence` partition (`/home`, NetworkManager, `/etc/ssh`).
+3. **Cloud-First / Stateless** — Boots cleanly into RAM (`toram`), mounts Google Drive via `rclone` (`soia-rclone@.service`), and restores your setup from a private Git repo.
+
+---
+
+## Reference
+
+<details>
+<summary><strong>Keyboard Shortcuts (Wayland <code>labwc</code>)</strong></summary>
+
+<br>
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Super + A` | Launch **Antigravity Desktop** (with `gnome-libsecret`) |
+| `Super + B` | Launch **Browser** (Google Chrome, fallback Firefox ESR) |
+| `Super + Enter` | Open Wayland terminal (`foot`) |
+| `Super + F` | Maximize / Restore active window |
+| `Super + Q` / `Alt + F4` | Close active window |
+| `Alt + Tab` | Switch window |
+| `Super + Shift + E` | Exit Level 2 GUI and return to Level 0 CLI |
+
+</details>
+
+<details>
+<summary><strong>Repository Structure</strong></summary>
+
+```text
+SOIA/
+├── README.md                          # Project overview & documentation
+├── LICENSE                            # MIT License
+├── app-icon.svg                       # Application icon
+├── .github/
+│   ├── assets/                        # Logos, hero preview & architecture diagrams
+│   └── workflows/build-iso.yml        # Automated Debian Trixie ISO CI build
+├── config/
+│   ├── networkmanager/                # Auto time-sync dispatcher hook
+│   ├── pam/                           # Silent gnome-keyring PAM unlock
+│   ├── systemd/                       # tty1 session & rclone user services
+│   └── wayland/                       # labwc, Waybar (Light Mode), foot & wallpaper
+├── scripts/
+│   ├── soia-session.sh                # Level 0 CLI entrypoint (agy loop)
+│   ├── soia-gui.sh                    # Transition from Level 0 to Level 2 Wayland
+│   ├── soia-install-antigravity.sh    # First-boot Antigravity CLI & Desktop installer
+│   ├── soia-setup-persistence.sh      # Local / USB / Cloud-First persistence wizard
+│   ├── soia-update.sh                 # One-click OS & Antigravity updater
+│   └── soia-*.sh                      # Browser, Wi-Fi, Power, Time-Sync & Installer helpers
+└── build/
+    ├── build-iso.sh                   # Debian Trixie live-build ISO generator
+    ├── test-codespace.sh              # QEMU + noVNC test harness
+    └── grub/grub.cfg                  # UEFI/BIOS GRUB boot menu
+```
+
+</details>
+
+---
+
+## Roadmap
+
+SOIA is actively evolving through real daily use. Upcoming ergonomic and distribution improvements include:
+
+- [x] **Quick Volume Slider** — Interactive PipeWire volume slider right on Waybar (`soia-volume`) with scroll & mute support alongside agent control.
+- [x] **Built-in Screenshot Tool** — Preinstalled `grim` for instant Wayland captures via terminal or natural language.
+- [ ] **Quick Brightness Control** — One-click screen brightness slider for laptops.
+- [ ] **GitHub Releases** — Direct downloadable ISO images attached to versioned releases.
+- [ ] **Dedicated Website** — Product landing page, interactive demos, and full user guide.
+- [ ] **Internationalization** — Seamless English/Italian (and multi-language) first-boot keyboard & locale selector.
+
+---
+
+## Contributing & License
+
+SOIA is open-source under the [MIT License](LICENSE). Ideas, pull requests, and real-world feedback on what should be handled by the AI agent vs. quick manual controls are warmly welcome!
+
+> **Note:** SOIA is an independent open-source project and is not affiliated with or endorsed by Google.
