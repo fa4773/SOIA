@@ -24,6 +24,7 @@
 <p align="center">
   <a href="#what-is-soia">Vision</a> •
   <a href="#what-it-feels-like">In Action</a> •
+  <a href="#screenshots">Screenshots</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#roadmap">Roadmap</a>
@@ -31,13 +32,12 @@
 
 <br>
 
-<!-- Replace with your real SOIA desktop screenshot (e.g. docs/screenshots/hero.png) once captured -->
 <p align="center">
-  <img src=".github/assets/hero-preview.svg" alt="SOIA v2 Desktop Preview — Google Antigravity alongside Google Chrome on a minimalist Light Mode Wayland desktop" width="100%">
+  <img src="docs/screenshots/hero.jpg" alt="SOIA v2 Desktop — Google Antigravity controlling PipeWire volume and checking RAM alongside Google Chrome on Light Mode Wayland" width="100%">
 </p>
 
 <p align="center">
-  <sub><em>SOIA v2 Light Mode desktop: minimal Wayland (<code>labwc</code> + <code>Waybar</code>) with Google Antigravity as the native system agent.</em></sub>
+  <sub><em>SOIA v2 Light Mode desktop: watching a movie in Chrome while asking Google Antigravity to set system volume to 75% and check RAM usage.</em></sub>
 </p>
 
 ---
@@ -68,6 +68,18 @@ Imagine booting a lightweight mini-PC or USB drive, opening a movie on YouTube i
 | *"Install VLC and play the video in my Downloads folder"* | Installs via APT and launches the media player |
 | *"Update SOIA and Antigravity, then clean unused packages"* | Runs `soia-update` and keeps disk & RAM lean |
 | *"Back up my configuration to my private Git repository"* | Syncs dotfiles and package lists declaratively |
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/desktop.png" alt="SOIA v2 Clean Light Mode Desktop with minimal Waybar" width="100%">
+</p>
+
+<p align="center">
+  <sub><em>Clean First Impression: zero bloat, pastel Light Mode wallpaper, and the White &amp; Indigo bottom Waybar (Antigravity, Browser, Terminal, Volume slider, Wi-Fi, RAM, Update, Power).</em></sub>
+</p>
 
 ---
 
