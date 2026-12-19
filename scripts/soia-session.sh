@@ -43,6 +43,9 @@ fi
 # 2. Verifica / Avvio Portachiavi di Sistema (gnome-keyring + libsecret)
 # ------------------------------------------------------------------------------
 init_keyring() {
+  if command -v soia-fix-keyring >/dev/null 2>&1; then
+    soia-fix-keyring --ensure >/dev/null 2>&1 || true
+  fi
   if ! command -v gnome-keyring-daemon >/dev/null 2>&1; then
     return 0
   fi

@@ -279,6 +279,8 @@ cp "$REPO_ROOT/scripts/soia-browser.sh" \
   config/includes.chroot/usr/local/bin/soia-browser
 cp "$REPO_ROOT/scripts/soia-volume.sh" \
   config/includes.chroot/usr/local/bin/soia-volume
+cp "$REPO_ROOT/scripts/soia-fix-keyring.sh" \
+  config/includes.chroot/usr/local/bin/soia-fix-keyring
 
 # Sessione Wayland SOIA registrata per LightDM (Live + Installato)
 cat << 'EOF' > config/includes.chroot/usr/share/wayland-sessions/soia-labwc.desktop
@@ -345,7 +347,8 @@ sed -i 's/\r$//' \
   config/includes.chroot/usr/local/bin/soia-wifi \
   config/includes.chroot/usr/local/bin/soia-sync-time \
   config/includes.chroot/usr/local/bin/soia-browser \
-  config/includes.chroot/usr/local/bin/soia-volume
+  config/includes.chroot/usr/local/bin/soia-volume \
+  config/includes.chroot/usr/local/bin/soia-fix-keyring
 
 chmod +x \
   config/includes.chroot/etc/soia/wayland/labwc/autostart \
@@ -360,7 +363,8 @@ chmod +x \
   config/includes.chroot/usr/local/bin/soia-wifi \
   config/includes.chroot/usr/local/bin/soia-sync-time \
   config/includes.chroot/usr/local/bin/soia-browser \
-  config/includes.chroot/usr/local/bin/soia-volume
+  config/includes.chroot/usr/local/bin/soia-volume \
+  config/includes.chroot/usr/local/bin/soia-fix-keyring
 
 # Terminali di emergenza tty2-tty4 sempre disponibili con Ctrl+Alt+F2/F3/F4
 for tty in tty2 tty3 tty4; do
@@ -432,14 +436,39 @@ echo "Europe/Rome" > /etc/timezone
 
 # 2. Integrazione PAM per sblocco silenzioso gnome-keyring (TTY + LightDM)
 for pam_file in /etc/pam.d/login /etc/pam.d/lightdm; do
-  if [ -f "$pam_file" ] && ! grep -q "pam_gnome_keyring.so" "$pam_file"; then
+  if [ -f "$pam_file" ] && ! grep -Eq '^[[:space:]]*-?(auth|session|password)[[:space:]]+.*pam_gnome_keyring\.so' "$pam_file"; then
     awk '
-      /^@include common-auth/     { print; print "auth       optional     pam_gnome_keyring.so"; next }
-      /^@include common-session/  { print; print "session    optional     pam_gnome_keyring.so auto_start"; next }
-      /^@include common-password/ { print; print "password   optional     pam_gnome_keyring.so"; next }
+      /^@include common-auth/     { print; print "-auth      optional     pam_gnome_keyring.so"; next }
+      /^@include common-session/  { print; print "-session   optional     pam_gnome_keyring.so auto_start"; next }
+      /^@include common-password/ { print; print "-password  optional     pam_gnome_keyring.so"; next }
       { print }
     ' "$pam_file" > "${pam_file}.soia" && mv "${pam_file}.soia" "$pam_file"
   fi
+done
+if [ -f /etc/pam.d/lightdm-autologin ] && ! grep -Eq '^[[:space:]]*-?session[[:space:]]+.*pam_gnome_keyring\.so' /etc/pam.d/lightdm-autologin; then
+  awk '
+    /^@include common-session/ { print; print "-session   optional     pam_gnome_keyring.so auto_start"; next }
+    { print }
+  ' /etc/pam.d/lightdm-autologin > /etc/pam.d/lightdm-autologin.soia \
+    && mv /etc/pam.d/lightdm-autologin.soia /etc/pam.d/lightdm-autologin
+fi
+
+# Portachiavi pre-inizializzato senza password in /etc/skel e /home/soia
+# (evita il popup "Unlock Keyring" subito dopo il login o autologin LightDM)
+for kr_dir in /etc/skel/.local/share/keyrings /home/soia/.local/share/keyrings; do
+  mkdir -p "$kr_dir"
+  chmod 700 "$kr_dir"
+  cat << 'KR' > "$kr_dir/Default_keyring.keyring"
+[keyring]
+display-name=Default keyring
+ctime=0
+mtime=0
+lock-on-idle=false
+lock-after=false
+KR
+  chmod 600 "$kr_dir/Default_keyring.keyring"
+  printf 'Default_keyring' > "$kr_dir/default"
+  chmod 600 "$kr_dir/default"
 done
 
 # 3. Servizi: LightDM grafico di default + soia-tty1 + zramswap + systemd-timesyncd

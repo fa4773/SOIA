@@ -152,6 +152,9 @@ if command -v git >/dev/null 2>&1; then
 fi
 
 configure_nopasswd_sudo
+if command -v soia-fix-keyring >/dev/null 2>&1; then
+  soia-fix-keyring --reset-locked --system || true
+fi
 
 # ------------------------------------------------------------------------------
 # 2. Sincronizzazione data/ora e aggiornamento pacchetti Debian
@@ -252,7 +255,7 @@ fi
 echo ""
 echo "========================================================================"
 echo " [OK] SOIA, Debian, Chrome e Antigravity 2.0 sono aggiornati!"
-echo "      Barra in basso, tema chiaro, sync orario e sudo senza password attivi."
+echo "      Barra in basso, tema chiaro, sync orario, keyring e sudo senza password attivi."
 echo "========================================================================"
 echo ""
 read -r -p "Premi Invio per chiudere questa finestra..." _
